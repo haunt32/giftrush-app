@@ -8,7 +8,6 @@ import {
 } from 'react'
 import {
   Flame,
-  Info,
   ListFilter,
   Plus,
   RefreshCw,
@@ -288,14 +287,6 @@ function CaseList({
             </button>
           )
         })}
-      </div>
-
-      <div className="notice">
-        <Info size={14} />
-        <span>
-          Шансы всех подарков открыты внутри кейса. Выпавший подарок сразу попадает в коллекцию и
-          начинает приносить монеты.
-        </span>
       </div>
     </div>
   )

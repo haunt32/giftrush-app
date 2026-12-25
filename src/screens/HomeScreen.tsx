@@ -85,7 +85,7 @@ export function HomeScreen({ onNavigate, onOpenLeaderboard }: HomeScreenProps) {
         </div>
         <ArtImage
           kind="props"
-          name="reward-portal"
+          name="crown"
           alt=""
           className="home-reward__art"
           eager
@@ -114,7 +114,7 @@ export function HomeScreen({ onNavigate, onOpenLeaderboard }: HomeScreenProps) {
           <span className="home-tile__art">
             <ArtImage
               kind="cases"
-              name="starter"
+              name="legend"
               alt=""
               eager
               fallback={<CoinIcon size={48} />}

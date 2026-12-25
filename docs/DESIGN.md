@@ -107,10 +107,11 @@ Reasoning: главная остаётся спокойной и коротко�
 ## Imagery and art pipeline
 
 - Сгенерированные пользователем иллюстрации уже лежат в `src/assets/art/` (WebP с прозрачностью, оптимизированы):
-  - `cases/`: `starter`, `neon` (композиция «неоновая рама + призрак»), `legend`, `mythic`;
-  - `games/`: `karma` (Врата с черепами и кубиками), `duel`, `mines` (кот + поле), `upgrade` (мишка → кольцо → сердце);
+  - `cases/`: `starter`, `neon` (фиолетовый неоновый сундук: отражённый «легендарный» без короны, с лаймовой защёлкой), `legend`, `mythic`;
+  - `games/`: `karma` (Врата с черепами и кубиками), `duel`, `mines` (только кот с минным полем), `upgrade` (мишка → кольцо → сердце);
   - `skulls/`: 14 печатей (`pilgrim`, `six`, `pair`, `odd`, `gambler`, `straight`, `low`, `full`, `four`, `even`, `hand`, `mirror`, `karma`, `gate`);
-  - `props/`: `ring-lime`, `ring-fire`, `reward-portal`, `gem`, `clover`, `flame-die`, `crown`, `trophy-gold`, `trophy-silver`, `ghost`, `karma-tile` (композиция для плитки Dice of Karma).
+  - `props/`: `ring-lime`, `ring-fire`, `reward-portal`, `gem`, `clover`, `flame-die`, `crown`, `trophy-gold`, `trophy-silver`, `ghost`, `karma-tile` (квадратный кроп сцены Врат для плитки Dice of Karma).
+- На главной: «Сбор награды» — `props/crown`, плитка «Кейсы» — `cases/legend`, плитка «Dice of Karma» — `props/karma-tile`.
 - `ArtImage` подхватывает файлы через `import.meta.glob`; если файла нет — показывает векторный фолбэк (`GameCover`, иконка-череп, монета), без 404 в консоли.
 - Промты для перегенерации или новых ассетов — в `ART_PROMPTS.md` и `ART_PROMPTS_ALL.txt`.
 - Реальный арт Telegram-подарков (`public/gifts/`) используется в кейсах, дуэли, апгрейде, профиле и шаринге.
