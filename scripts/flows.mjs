@@ -708,22 +708,28 @@ check(
   `balance=${afterReload.balance} points=${afterReload.points} bestStage=${afterReload.karma.bestStage}`,
 )
 
-/* ---------------- 8. Профиль: карточка, студия, прокачка, шаринг ---------------- */
+/* ---------------- 8. Профиль: 3D-карта, студия, прокачка, шаринг ---------------- */
 await nav('Профиль')
+await page.waitForSelector('.shader-card', { timeout: 30000 })
+await wait(600)
 const tgText = (await page.locator('.tg-id').innerText()).replace(/\s+/g, ' ')
-const gramText = (await page.locator('.gram-card').innerText()).replace(/\s+/g, ' ')
+const cardText = (await page.locator('.shader-card').textContent()).replace(/\s+/g, ' ')
+const cardDesign = await page.locator('.shader-card').getAttribute('data-design')
 check(
-  'Профиль: Telegram-шапка, Gram-карта с балансом и стикерами, места в топе',
+  'Профиль: Telegram-шапка, 3D-карта (баланс, подарки, очки) и места в топе',
   tgText.includes('Денис') &&
     tgText.includes('@denisrush') &&
-    gramText.includes('GIFT WALLET') &&
-    gramText.includes(fmtRu(afterReload.balance)) &&
+    cardText.includes('GIFT RUSH') &&
+    cardText.includes(fmtRu(afterReload.balance)) &&
+    cardText.includes('Подарков') &&
+    cardText.includes('Очки клуба') &&
     (await page.locator('.pf-rank-badge').count()) === 2 &&
-    (await page.locator('.gram-sticker').count()) >= 1 &&
+    (await page.locator('.pc-sticker').count()) >= 1 &&
+    (await page.locator('.shader-card-shell[data-gpu]').count()) === 1 &&
     (await page.locator('.pf-points-badge').count()) === 1,
-  `${tgText.slice(0, 60)} | ${gramText.slice(0, 60)}`,
+  `design=${cardDesign} | ${tgText.slice(0, 50)} | ${cardText.slice(0, 70)}`,
 )
-check('Профиль: фон «Хвоя» заблокирован до первого улучшения', await page.locator('.theme-swatch', { hasText: 'Хвоя' }).isDisabled())
+check('Профиль: стиль «Неон» заблокирован до первого улучшения', await page.locator('.theme-swatch', { hasText: 'Неон' }).isDisabled())
 await shot('f-26-profile')
 
 const stateBeforeUpgrade = await state()
@@ -760,29 +766,30 @@ if (pickedIndex >= 0) {
   await shot('f-27-profile-upgraded-stack')
 }
 
-check('Профиль: после улучшения фон «Хвоя» открыт', !(await page.locator('.theme-swatch', { hasText: 'Хвоя' }).isDisabled()))
-await page.locator('.theme-swatch', { hasText: 'Хвоя' }).click()
+check('Профиль: после улучшения стиль «Неон» открыт', !(await page.locator('.theme-swatch', { hasText: 'Неон' }).isDisabled()))
+await page.locator('.theme-swatch', { hasText: 'Неон' }).click()
 await wait(350)
 await page.locator('.accent-swatch', { hasText: 'Золото' }).click()
 await wait(350)
 const themed = await state()
 const pfCard = await page.evaluate(() => {
-  const el = document.querySelector('.gram-card')
-  const cs = getComputedStyle(el)
+  const el = document.querySelector('.shader-card')
+  const selected = document.querySelector('.style-swatch[aria-pressed="true"]')
+  const share = document.querySelector('.pf-share .ui-btn')
   return {
-    from: cs.getPropertyValue('--pf-from').trim().toUpperCase(),
-    to: cs.getPropertyValue('--pf-to').trim().toUpperCase(),
-    image: cs.backgroundImage,
+    design: el?.getAttribute('data-design') ?? '',
+    pressed: (selected?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+    shareBg: share ? getComputedStyle(share).backgroundColor : '',
   }
 })
 check(
-  'Кастомизация: градиент forest и акцент gold применились к Gram-карте',
-  themed.profile.bgId === 'forest' &&
+  'Кастомизация: стиль «Неон» и акцент «Золото» применились к 3D-карте',
+  themed.profile.cardDesign === 'neon' &&
     themed.profile.accentId === 'gold' &&
-    pfCard.from === '#1F7A4C' &&
-    pfCard.to === '#082115' &&
-    /linear-gradient/.test(pfCard.image),
-  `bg=${themed.profile.bgId}, accent=${themed.profile.accentId}, from=${pfCard.from}, to=${pfCard.to}`,
+    pfCard.design === 'Неон' &&
+    pfCard.pressed.includes('Неон') &&
+    pfCard.pressed.includes('Выбран'),
+  `cardDesign=${themed.profile.cardDesign}, accent=${themed.profile.accentId}, card=${pfCard.design}, share=${pfCard.shareBg}`,
 )
 await page.locator('.phone-scroll').evaluate((el) => el.scrollTo(0, 0))
 await shot('f-28-profile-themed')
@@ -876,6 +883,7 @@ check(
     afterReset.inventory.loot_bag === 1 &&
     afterReset.profile.bgId === 'graphite' &&
     afterReset.profile.accentId === 'lime' &&
+    afterReset.profile.cardDesign === 'acid' &&
     afterReset.profile.featured.join(',') === 'heart_locket,scared_cat,loot_bag',
   `balance=${afterReset.balance} points=${afterReset.points} bg=${afterReset.profile.bgId} accent=${afterReset.profile.accentId} skulls=${afterReset.karma.unlocked.join(',')}`,
 )

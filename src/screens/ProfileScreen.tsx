@@ -1,15 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   Bomb,
   ChevronRight,
   Coins,
   Dices,
   Flame,
-  Gem,
   Lock,
-  Nfc,
   Package,
-  Plus,
   RotateCcw,
   Share2,
   Star,
@@ -18,11 +15,12 @@ import {
   Trophy,
 } from 'lucide-react'
 import { getGift, RARITY_LABEL, type Gift } from '@/data/catalog'
+import { CARD_DESIGNS } from '@/data/cardDesigns'
+import { cardDesignPreview } from '@/data/cardDesigns'
 import { GIFT_INCOME_STEP } from '@/data/economy'
 import {
   MAX_FEATURED_GIFTS,
   PROFILE_ACCENTS,
-  PROFILE_BACKGROUNDS,
   accentById,
   backgroundById,
 } from '@/data/profileThemes'
@@ -30,7 +28,6 @@ import { CURRENT_USER, myRank, rankPlayers, type LeaderMetric } from '@/data/soc
 import { fmt } from '@/lib/format'
 import { haptic, hapticNotify } from '@/lib/telegram'
 import { useGame, type OwnedGift } from '@/state/GameContext'
-import { ArtImage } from '@/components/ArtImage'
 import { Avatar } from '@/components/Avatar'
 import { BalancePill } from '@/components/BalancePill'
 import { CoinIcon } from '@/components/CoinIcon'
@@ -42,11 +39,15 @@ import { Button } from '@/components/ui/Button'
 
 type CssVars = CSSProperties & Record<`--${string}`, string | number>
 
+// 3D-карта и движок шейдеров (`shaders`) весят больше всего — грузим их только при открытии профиля.
+const ProfileShaderCard = lazy(() =>
+  import('@/components/ProfileShaderCard').then((module) => ({ default: module.ProfileShaderCard })),
+)
+
 export function ProfileScreen() {
   const {
     state,
     ownedGifts,
-    featuredStacks,
     upgradeLevels,
     incomeRate,
     totalGifts,
@@ -110,7 +111,6 @@ export function ProfileScreen() {
   }, [ownedGifts])
 
   const featured = state.profile.featured
-  const cardNumber = String(1000 + (Math.round(state.balance) % 9000)).padStart(4, '0')
 
   const toggleFeatured = (gift: Gift) => {
     const selected = featured.includes(gift.id)
@@ -194,55 +194,10 @@ export function ProfileScreen() {
         </div>
       </section>
 
-      {/* Карта в духе Gram Wallet из профиля Telegram */}
-      <button
-        type="button"
-        className="gram-card"
-        onClick={() => {
-          haptic('light')
-          setShareOpen(true)
-        }}
-        aria-label={`Карта GIFT WALLET: баланс ${fmt(state.balance)} монет. Открыть карточку`}
-      >
-        <span className="gram-card__pattern" aria-hidden="true" />
-        <span className="gram-card__top">
-          <span className="gram-card__brand">
-            <ArtImage kind="props" name="gem" alt="" className="gram-card__logo" fallback={<Gem size={15} />} />
-            <span>GIFT WALLET</span>
-          </span>
-          <span className="gram-card__nfc" aria-hidden="true">
-            <Nfc size={17} />
-          </span>
-        </span>
-
-        <span className="gram-card__balance">
-          <span className="gram-card__label">Баланс</span>
-          <span className="gram-card__amount">
-            <span className="t-num">{fmt(state.balance)}</span>
-            <em>монет</em>
-          </span>
-          <span className="gram-card__sub">+{fmt(incomeRate)} / ч · {bg.name}</span>
-        </span>
-
-        <span className="gram-card__stickers" aria-hidden="true">
-          {featuredStacks.map((stack, index) => (
-            <span key={stack.key} className={`gram-sticker gram-sticker--${index + 1}`}>
-              <GiftArt id={stack.gift.id} alt="" className="gram-sticker__art" />
-              {stack.count > 1 ? <span className="gram-sticker__count">×{stack.count}</span> : null}
-            </span>
-          ))}
-          {featuredStacks.length === 0 ? (
-            <span className="gram-sticker gram-sticker--empty">
-              <Plus size={20} />
-            </span>
-          ) : null}
-        </span>
-
-        <span className="gram-card__foot">
-          <span className="gram-card__number">•••• {cardNumber}</span>
-          <span className="gram-card__hint">нажмите, чтобы открыть</span>
-        </span>
-      </button>
+      {/* 3D-карта профиля: шейдерные лица, наклон за курсором, разворот при наведении */}
+      <Suspense fallback={<div className="pf-shader pf-shader--loading" aria-hidden="true" />}>
+        <ProfileShaderCard />
+      </Suspense>
 
       <div className="pf-share">
         <Button
@@ -266,41 +221,35 @@ export function ProfileScreen() {
           <span className="section-meta">{upgradeLevels} ур. прокачки</span>
         </div>
 
-        <p className="studio-subhead">Фон карты</p>
-        <div className="theme-grid" role="group" aria-label="Фон карты профиля">
-          {PROFILE_BACKGROUNDS.map((theme) => {
-            const unlocked = theme.unlockAt <= upgradeLevels
-            const active = theme.id === state.profile.bgId
+        <p className="studio-subhead">Стиль карты</p>
+        <div className="theme-grid" role="group" aria-label="Стиль 3D-карты профиля">
+          {CARD_DESIGNS.map((design) => {
+            const unlocked = design.unlockAt <= upgradeLevels
+            const active = design.id === state.profile.cardDesign
             return (
               <button
-                key={theme.id}
+                key={design.id}
                 type="button"
-                className="theme-swatch"
+                className="theme-swatch style-swatch"
                 aria-pressed={active}
                 disabled={!unlocked}
                 title={
                   unlocked
-                    ? `Фон «${theme.name}»`
-                    : `Откроется после ${theme.unlockAt} улучшений подарков`
+                    ? `Стиль «${design.name}»`
+                    : `Откроется после ${design.unlockAt} улучшений подарков`
                 }
                 onClick={() => {
                   haptic('light')
-                  updateProfile({ bgId: theme.id })
+                  updateProfile({ cardDesign: design.id })
                 }}
               >
                 <span
                   className="theme-swatch__preview"
-                  style={
-                    {
-                      '--pf-from': theme.from,
-                      '--pf-to': theme.to,
-                      '--pf-accent': accent.color,
-                    } as CssVars
-                  }
+                  style={{ backgroundImage: cardDesignPreview(design) }}
                 >
-                  <span className="theme-swatch__bar" />
+                  <span className="theme-swatch__bar" style={{ background: accent.color }} />
                 </span>
-                <span className="theme-swatch__name">{theme.name}</span>
+                <span className="theme-swatch__name">{design.name}</span>
                 <span className="theme-swatch__status">
                   {unlocked ? (
                     active ? (
@@ -310,7 +259,7 @@ export function ProfileScreen() {
                     )
                   ) : (
                     <>
-                      <Lock size={11} /> Нужно {theme.unlockAt} ур.
+                      <Lock size={11} /> Нужно {design.unlockAt} ур.
                     </>
                   )}
                 </span>

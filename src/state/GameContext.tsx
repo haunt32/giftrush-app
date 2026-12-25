@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { DEFAULT_CARD_DESIGN, cardDesignById } from '@/data/cardDesigns'
 import { GIFT_MAP, type Gift } from '@/data/catalog'
 import {
   DEMO_TIME_SCALE,
@@ -79,6 +80,8 @@ export interface ProfileConfig {
   featured: string[]
   bgId: string
   accentId: string
+  /** Стиль 3D-карты профиля (id из CARD_DESIGNS) */
+  cardDesign: string
 }
 
 /** Метод-прогресс Dice of Karma: открытые черепа и рекорд. */
@@ -169,6 +172,7 @@ export function createInitialState(): GameState {
       featured: ['heart_locket', 'scared_cat', 'loot_bag'],
       bgId: DEFAULT_PROFILE_BG,
       accentId: DEFAULT_PROFILE_ACCENT,
+      cardDesign: DEFAULT_CARD_DESIGN,
     },
     karma: {
       unlocked: [...STARTER_SKULLS],
@@ -250,6 +254,13 @@ function loadState(): GameState {
       PROFILE_ACCENTS.some((item) => item.id === rawProfile.accentId)
         ? rawProfile.accentId
         : DEFAULT_PROFILE_ACCENT
+    let cardDesign = DEFAULT_CARD_DESIGN
+    if (typeof rawProfile.cardDesign === 'string') {
+      const candidate = cardDesignById(rawProfile.cardDesign)
+      if (candidate.id === rawProfile.cardDesign && candidate.unlockAt <= levels) {
+        cardDesign = candidate.id
+      }
+    }
 
     const rawKarma = (parsed.karma ?? {}) as Partial<KarmaState>
     const karmaUnlocked = ensureUnlocked(rawKarma.unlocked)
@@ -285,7 +296,7 @@ function loadState(): GameState {
           ? Math.max(0, parsed.bankedIncome)
           : base.bankedIncome,
       stats: { ...initialStats(), ...(parsed.stats ?? {}) },
-      profile: { featured, bgId, accentId },
+      profile: { featured, bgId, accentId, cardDesign },
       karma: {
         unlocked: karmaUnlocked,
         bestStage: karmaBestStage,
@@ -573,6 +584,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
       }
       if (patch.accentId && PROFILE_ACCENTS.some((item) => item.id === patch.accentId)) {
         next.accentId = patch.accentId
+      }
+      if (patch.cardDesign) {
+        const candidate = cardDesignById(patch.cardDesign)
+        const levels = upgradeLevelsFor(prev.inventory)
+        if (candidate.id === patch.cardDesign && candidate.unlockAt <= levels) {
+          next.cardDesign = candidate.id
+        }
       }
       return { ...prev, profile: next }
     })

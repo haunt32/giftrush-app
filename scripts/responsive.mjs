@@ -136,7 +136,8 @@ async function open(viewport) {
   await overflow('mines')
 
   await page.locator('.nav-item', { hasText: 'Профиль' }).click()
-  await page.waitForTimeout(600)
+  await page.waitForSelector('.shader-card', { timeout: 30000 })
+  await page.waitForTimeout(1100)
   await page.screenshot({ path: path.join(OUT, 'r-360-profile.png') })
   await overflow('profile')
   await page.locator('.phone-scroll').evaluate((el) => el.scrollTo(0, 700))

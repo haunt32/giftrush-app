@@ -16,4 +16,8 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 5173,
   },
+  build: {
+    // Движок шейдеров (`shaders`, ~1.2 МБ) намеренно вынесен в ленивый чанк 3D-карты профиля.
+    chunkSizeWarningLimit: 1300,
+  },
 })

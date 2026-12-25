@@ -23,6 +23,7 @@ interface HomeScreenProps {
 export function HomeScreen({ onNavigate, onOpenLeaderboard }: HomeScreenProps) {
   const { state, incomeRate, incomeCap, claimIncome, pushToast } = useGame()
   const [metric, setMetric] = useState<LeaderMetric>('coins')
+  const [claimFx, setClaimFx] = useState<{ id: number; amount: number } | null>(null)
 
   const me = { balance: state.balance, points: state.pointsEarned }
   const rows = rankPlayers(metric, me)
@@ -36,6 +37,7 @@ export function HomeScreen({ onNavigate, onOpenLeaderboard }: HomeScreenProps) {
     const amount = claimIncome()
     if (amount <= 0) return
     hapticNotify('success')
+    setClaimFx({ id: Date.now(), amount })
     pushToast(`Начислено ${fmt(amount)} монет на баланс`, 'success')
   }
 
@@ -60,7 +62,21 @@ export function HomeScreen({ onNavigate, onOpenLeaderboard }: HomeScreenProps) {
       </header>
 
       {/* Сбор награды коллекции за 24 часа */}
-      <section className="home-reward" aria-labelledby="home-reward-title">
+      <section
+        className="home-reward"
+        aria-labelledby="home-reward-title"
+        data-claiming={claimFx ? 'true' : undefined}
+      >
+        {claimFx ? (
+          <span
+            key={claimFx.id}
+            className="home-reward__float t-num"
+            aria-hidden="true"
+            onAnimationEnd={() => setClaimFx(null)}
+          >
+            +{fmt(claimFx.amount)}
+          </span>
+        ) : null}
         <div className="home-reward__body">
           <span className="t-label home-reward__eyebrow" id="home-reward-title">
             Сбор награды
