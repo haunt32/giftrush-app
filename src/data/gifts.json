@@ -1,0 +1,954 @@
+[
+  {
+    "id": "ice_cream",
+    "name": "Ice Cream",
+    "ton": 7.23,
+    "value": 720,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "instant_ramen",
+    "name": "Instant Ramen",
+    "ton": 7.24,
+    "value": 720,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "lol_pop",
+    "name": "Lol Pop",
+    "ton": 7.24,
+    "value": 720,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "lunar_snake",
+    "name": "Lunar Snake",
+    "ton": 7.24,
+    "value": 720,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "snake_box",
+    "name": "Snake Box",
+    "ton": 7.24,
+    "value": 720,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "xmas_stocking",
+    "name": "Xmas Stocking",
+    "ton": 7.2,
+    "value": 720,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "vice_cream",
+    "name": "Vice Cream",
+    "ton": 7.2,
+    "value": 720,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "pool_float",
+    "name": "Pool Float",
+    "ton": 7.24,
+    "value": 720,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "chill_flame",
+    "name": "Chill Flame",
+    "ton": 7.23,
+    "value": 720,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "big_year",
+    "name": "Big Year",
+    "ton": 7.25,
+    "value": 730,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "candy_cane",
+    "name": "Candy Cane",
+    "ton": 7.26,
+    "value": 730,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "easter_egg",
+    "name": "Easter Egg",
+    "ton": 7.28,
+    "value": 730,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "jester_hat",
+    "name": "Jester Hat",
+    "ton": 7.34,
+    "value": 730,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "tama_gadget",
+    "name": "Tama Gadget",
+    "ton": 7.34,
+    "value": 730,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "whip_cupcake",
+    "name": "Whip Cupcake",
+    "ton": 7.27,
+    "value": 730,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "hypno_lollipop",
+    "name": "Hypno Lollipop",
+    "ton": 7.65,
+    "value": 760,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "pet_snake",
+    "name": "Pet Snake",
+    "ton": 7.62,
+    "value": 760,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "happy_brownie",
+    "name": "Happy Brownie",
+    "ton": 7.69,
+    "value": 770,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "mood_pack",
+    "name": "Mood Pack",
+    "ton": 7.74,
+    "value": 770,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "bday_candle",
+    "name": "B-Day Candle",
+    "ton": 7.79,
+    "value": 780,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "fresh_socks",
+    "name": "Fresh Socks",
+    "ton": 7.8,
+    "value": 780,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "homemade_cake",
+    "name": "Homemade Cake",
+    "ton": 7.79,
+    "value": 780,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "jackinthebox",
+    "name": "Jack-in-the-Box",
+    "ton": 7.75,
+    "value": 780,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "money_pot",
+    "name": "Money Pot",
+    "ton": 7.8,
+    "value": 780,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "stellar_rocket",
+    "name": "Stellar Rocket",
+    "ton": 7.82,
+    "value": 780,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "victory_medal",
+    "name": "Victory Medal",
+    "ton": 7.77,
+    "value": 780,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "ginger_cookie",
+    "name": "Ginger Cookie",
+    "ton": 7.85,
+    "value": 790,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "timeless_book",
+    "name": "Timeless Book",
+    "ton": 7.87,
+    "value": 790,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "party_sparkler",
+    "name": "Party Sparkler",
+    "ton": 7.99,
+    "value": 800,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "star_notepad",
+    "name": "Star Notepad",
+    "ton": 8.05,
+    "value": 800,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "hex_pot",
+    "name": "Hex Pot",
+    "ton": 8.08,
+    "value": 810,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "spiced_wine",
+    "name": "Spiced Wine",
+    "ton": 8.16,
+    "value": 820,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "mousse_cake",
+    "name": "Mousse Cake",
+    "ton": 8.44,
+    "value": 840,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "cookie_heart",
+    "name": "Cookie Heart",
+    "ton": 8.5,
+    "value": 850,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "desk_calendar",
+    "name": "Desk Calendar",
+    "ton": 8.53,
+    "value": 850,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "holiday_drink",
+    "name": "Holiday Drink",
+    "ton": 8.8,
+    "value": 880,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "clover_pin",
+    "name": "Clover Pin",
+    "ton": 8.87,
+    "value": 890,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "pretty_posy",
+    "name": "Pretty Posy",
+    "ton": 9.0,
+    "value": 900,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "swag_bag",
+    "name": "Swag Bag",
+    "ton": 9.0,
+    "value": 900,
+    "income": 4,
+    "rarity": "common"
+  },
+  {
+    "id": "winter_wreath",
+    "name": "Winter Wreath",
+    "ton": 9.18,
+    "value": 920,
+    "income": 5,
+    "rarity": "common"
+  },
+  {
+    "id": "witch_hat",
+    "name": "Witch Hat",
+    "ton": 9.2,
+    "value": 920,
+    "income": 5,
+    "rarity": "common"
+  },
+  {
+    "id": "restless_jar",
+    "name": "Restless Jar",
+    "ton": 9.3,
+    "value": 930,
+    "income": 5,
+    "rarity": "common"
+  },
+  {
+    "id": "liberty_figure",
+    "name": "Liberty Figure",
+    "ton": 9.27,
+    "value": 930,
+    "income": 5,
+    "rarity": "common"
+  },
+  {
+    "id": "spring_basket",
+    "name": "Spring Basket",
+    "ton": 9.39,
+    "value": 940,
+    "income": 5,
+    "rarity": "common"
+  },
+  {
+    "id": "bow_tie",
+    "name": "Bow Tie",
+    "ton": 9.55,
+    "value": 950,
+    "income": 5,
+    "rarity": "common"
+  },
+  {
+    "id": "snoop_dogg",
+    "name": "Snoop Dogg",
+    "ton": 9.49,
+    "value": 950,
+    "income": 5,
+    "rarity": "common"
+  },
+  {
+    "id": "faith_amulet",
+    "name": "Faith Amulet",
+    "ton": 9.57,
+    "value": 960,
+    "income": 5,
+    "rarity": "common"
+  },
+  {
+    "id": "spy_agaric",
+    "name": "Spy Agaric",
+    "ton": 10.25,
+    "value": 1030,
+    "income": 5,
+    "rarity": "common"
+  },
+  {
+    "id": "surge_board",
+    "name": "Surge Board",
+    "ton": 10.46,
+    "value": 1050,
+    "income": 5,
+    "rarity": "common"
+  },
+  {
+    "id": "input_key",
+    "name": "Input Key",
+    "ton": 10.61,
+    "value": 1060,
+    "income": 5,
+    "rarity": "common"
+  },
+  {
+    "id": "moon_pendant",
+    "name": "Moon Pendant",
+    "ton": 10.79,
+    "value": 1080,
+    "income": 5,
+    "rarity": "common"
+  },
+  {
+    "id": "light_sword",
+    "name": "Light Sword",
+    "ton": 10.94,
+    "value": 1090,
+    "income": 5,
+    "rarity": "common"
+  },
+  {
+    "id": "santa_hat",
+    "name": "Santa Hat",
+    "ton": 10.89,
+    "value": 1090,
+    "income": 5,
+    "rarity": "common"
+  },
+  {
+    "id": "eternal_candle",
+    "name": "Eternal Candle",
+    "ton": 10.99,
+    "value": 1100,
+    "income": 6,
+    "rarity": "common"
+  },
+  {
+    "id": "lush_bouquet",
+    "name": "Lush Bouquet",
+    "ton": 10.99,
+    "value": 1100,
+    "income": 6,
+    "rarity": "common"
+  },
+  {
+    "id": "snow_mittens",
+    "name": "Snow Mittens",
+    "ton": 11.7,
+    "value": 1170,
+    "income": 6,
+    "rarity": "common"
+  },
+  {
+    "id": "jolly_chimp",
+    "name": "Jolly Chimp",
+    "ton": 12.6,
+    "value": 1260,
+    "income": 6,
+    "rarity": "rare"
+  },
+  {
+    "id": "snow_globe",
+    "name": "Snow Globe",
+    "ton": 13.24,
+    "value": 1320,
+    "income": 7,
+    "rarity": "rare"
+  },
+  {
+    "id": "hanging_star",
+    "name": "Hanging Star",
+    "ton": 13.99,
+    "value": 1400,
+    "income": 7,
+    "rarity": "rare"
+  },
+  {
+    "id": "evil_eye",
+    "name": "Evil Eye",
+    "ton": 14.08,
+    "value": 1410,
+    "income": 7,
+    "rarity": "rare"
+  },
+  {
+    "id": "jingle_bells",
+    "name": "Jingle Bells",
+    "ton": 14.28,
+    "value": 1430,
+    "income": 7,
+    "rarity": "rare"
+  },
+  {
+    "id": "joyful_bundle",
+    "name": "Joyful Bundle",
+    "ton": 14.55,
+    "value": 1450,
+    "income": 7,
+    "rarity": "rare"
+  },
+  {
+    "id": "bunny_muffin",
+    "name": "Bunny Muffin",
+    "ton": 14.65,
+    "value": 1460,
+    "income": 7,
+    "rarity": "rare"
+  },
+  {
+    "id": "berry_box",
+    "name": "Berry Box",
+    "ton": 14.71,
+    "value": 1470,
+    "income": 7,
+    "rarity": "rare"
+  },
+  {
+    "id": "jelly_bunny",
+    "name": "Jelly Bunny",
+    "ton": 14.74,
+    "value": 1470,
+    "income": 7,
+    "rarity": "rare"
+  },
+  {
+    "id": "sakura_flower",
+    "name": "Sakura Flower",
+    "ton": 15.14,
+    "value": 1510,
+    "income": 8,
+    "rarity": "rare"
+  },
+  {
+    "id": "top_hat",
+    "name": "Top Hat",
+    "ton": 16.25,
+    "value": 1620,
+    "income": 8,
+    "rarity": "rare"
+  },
+  {
+    "id": "skull_flower",
+    "name": "Skull Flower",
+    "ton": 17.25,
+    "value": 1720,
+    "income": 9,
+    "rarity": "rare"
+  },
+  {
+    "id": "sleigh_bell",
+    "name": "Sleigh Bell",
+    "ton": 17.27,
+    "value": 1730,
+    "income": 9,
+    "rarity": "rare"
+  },
+  {
+    "id": "love_candle",
+    "name": "Love Candle",
+    "ton": 18.28,
+    "value": 1830,
+    "income": 9,
+    "rarity": "rare"
+  },
+  {
+    "id": "flying_broom",
+    "name": "Flying Broom",
+    "ton": 18.54,
+    "value": 1850,
+    "income": 9,
+    "rarity": "rare"
+  },
+  {
+    "id": "mad_pumpkin",
+    "name": "Mad Pumpkin",
+    "ton": 18.65,
+    "value": 1860,
+    "income": 9,
+    "rarity": "rare"
+  },
+  {
+    "id": "record_player",
+    "name": "Record Player",
+    "ton": 19.85,
+    "value": 1990,
+    "income": 10,
+    "rarity": "rare"
+  },
+  {
+    "id": "valentine_box",
+    "name": "Valentine Box",
+    "ton": 21.0,
+    "value": 2100,
+    "income": 10,
+    "rarity": "rare"
+  },
+  {
+    "id": "crystal_ball",
+    "name": "Crystal Ball",
+    "ton": 21.57,
+    "value": 2160,
+    "income": 11,
+    "rarity": "rare"
+  },
+  {
+    "id": "ionic_dryer",
+    "name": "Ionic Dryer",
+    "ton": 24.38,
+    "value": 2440,
+    "income": 12,
+    "rarity": "rare"
+  },
+  {
+    "id": "snoop_cigar",
+    "name": "Snoop Cigar",
+    "ton": 24.65,
+    "value": 2460,
+    "income": 12,
+    "rarity": "rare"
+  },
+  {
+    "id": "love_potion",
+    "name": "Love Potion",
+    "ton": 24.99,
+    "value": 2500,
+    "income": 12,
+    "rarity": "rare"
+  },
+  {
+    "id": "trapped_heart",
+    "name": "Trapped Heart",
+    "ton": 27.0,
+    "value": 2700,
+    "income": 14,
+    "rarity": "rare"
+  },
+  {
+    "id": "ufc_strike",
+    "name": "UFC Strike",
+    "ton": 28.4,
+    "value": 2840,
+    "income": 14,
+    "rarity": "rare"
+  },
+  {
+    "id": "cupid_charm",
+    "name": "Cupid Charm",
+    "ton": 34.0,
+    "value": 3400,
+    "income": 17,
+    "rarity": "epic"
+  },
+  {
+    "id": "sky_stilettos",
+    "name": "Sky Stilettos",
+    "ton": 35.18,
+    "value": 3520,
+    "income": 18,
+    "rarity": "epic"
+  },
+  {
+    "id": "bling_binky",
+    "name": "Bling Binky",
+    "ton": 36.62,
+    "value": 3660,
+    "income": 18,
+    "rarity": "epic"
+  },
+  {
+    "id": "rare_bird",
+    "name": "Rare Bird",
+    "ton": 41.9,
+    "value": 4190,
+    "income": 21,
+    "rarity": "epic"
+  },
+  {
+    "id": "khabibs_papakha",
+    "name": "Khabib's Papakha",
+    "ton": 42.5,
+    "value": 4250,
+    "income": 21,
+    "rarity": "epic"
+  },
+  {
+    "id": "eternal_rose",
+    "name": "Eternal Rose",
+    "ton": 42.84,
+    "value": 4280,
+    "income": 21,
+    "rarity": "epic"
+  },
+  {
+    "id": "electric_skull",
+    "name": "Electric Skull",
+    "ton": 43.44,
+    "value": 4340,
+    "income": 22,
+    "rarity": "epic"
+  },
+  {
+    "id": "toy_bear",
+    "name": "Toy Bear",
+    "ton": 46.29,
+    "value": 4630,
+    "income": 23,
+    "rarity": "epic"
+  },
+  {
+    "id": "signet_ring",
+    "name": "Signet Ring",
+    "ton": 52.0,
+    "value": 5200,
+    "income": 26,
+    "rarity": "epic"
+  },
+  {
+    "id": "diamond_ring",
+    "name": "Diamond Ring",
+    "ton": 54.45,
+    "value": 5440,
+    "income": 27,
+    "rarity": "epic"
+  },
+  {
+    "id": "genie_lamp",
+    "name": "Genie Lamp",
+    "ton": 54.99,
+    "value": 5500,
+    "income": 28,
+    "rarity": "epic"
+  },
+  {
+    "id": "neko_helmet",
+    "name": "Neko Helmet",
+    "ton": 57.8,
+    "value": 5780,
+    "income": 29,
+    "rarity": "epic"
+  },
+  {
+    "id": "bonded_ring",
+    "name": "Bonded Ring",
+    "ton": 62.27,
+    "value": 6230,
+    "income": 31,
+    "rarity": "epic"
+  },
+  {
+    "id": "vintage_cigar",
+    "name": "Vintage Cigar",
+    "ton": 63.04,
+    "value": 6300,
+    "income": 32,
+    "rarity": "epic"
+  },
+  {
+    "id": "voodoo_doll",
+    "name": "Voodoo Doll",
+    "ton": 65.99,
+    "value": 6600,
+    "income": 33,
+    "rarity": "epic"
+  },
+  {
+    "id": "sharp_tongue",
+    "name": "Sharp Tongue",
+    "ton": 70.21,
+    "value": 7020,
+    "income": 35,
+    "rarity": "epic"
+  },
+  {
+    "id": "swiss_watch",
+    "name": "Swiss Watch",
+    "ton": 81.27,
+    "value": 8130,
+    "income": 41,
+    "rarity": "epic"
+  },
+  {
+    "id": "magic_potion",
+    "name": "Magic Potion",
+    "ton": 81.6,
+    "value": 8160,
+    "income": 41,
+    "rarity": "epic"
+  },
+  {
+    "id": "kissed_frog",
+    "name": "Kissed Frog",
+    "ton": 82.77,
+    "value": 8280,
+    "income": 41,
+    "rarity": "epic"
+  },
+  {
+    "id": "gem_signet",
+    "name": "Gem Signet",
+    "ton": 90.0,
+    "value": 9000,
+    "income": 45,
+    "rarity": "epic"
+  },
+  {
+    "id": "mini_oscar",
+    "name": "Mini Oscar",
+    "ton": 96.74,
+    "value": 9670,
+    "income": 48,
+    "rarity": "epic"
+  },
+  {
+    "id": "artisan_brick",
+    "name": "Artisan Brick",
+    "ton": 98.93,
+    "value": 9890,
+    "income": 49,
+    "rarity": "epic"
+  },
+  {
+    "id": "ion_gem",
+    "name": "Ion Gem",
+    "ton": 103.9,
+    "value": 10390,
+    "income": 52,
+    "rarity": "legendary"
+  },
+  {
+    "id": "perfume_bottle",
+    "name": "Perfume Bottle",
+    "ton": 105.59,
+    "value": 10560,
+    "income": 53,
+    "rarity": "legendary"
+  },
+  {
+    "id": "low_rider",
+    "name": "Low Rider",
+    "ton": 108.83,
+    "value": 10880,
+    "income": 54,
+    "rarity": "legendary"
+  },
+  {
+    "id": "durovs_glasses",
+    "name": "Durov's Glasses",
+    "ton": 133.34,
+    "value": 13330,
+    "income": 67,
+    "rarity": "legendary"
+  },
+  {
+    "id": "mighty_arm",
+    "name": "Mighty Arm",
+    "ton": 163.0,
+    "value": 16300,
+    "income": 82,
+    "rarity": "legendary"
+  },
+  {
+    "id": "westside_sign",
+    "name": "Westside Sign",
+    "ton": 169.0,
+    "value": 16900,
+    "income": 84,
+    "rarity": "legendary"
+  },
+  {
+    "id": "astral_shard",
+    "name": "Astral Shard",
+    "ton": 171.18,
+    "value": 17120,
+    "income": 86,
+    "rarity": "legendary"
+  },
+  {
+    "id": "nail_bracelet",
+    "name": "Nail Bracelet",
+    "ton": 177.0,
+    "value": 17700,
+    "income": 88,
+    "rarity": "legendary"
+  },
+  {
+    "id": "loot_bag",
+    "name": "Loot Bag",
+    "ton": 190.64,
+    "value": 19060,
+    "income": 95,
+    "rarity": "legendary"
+  },
+  {
+    "id": "heroic_helmet",
+    "name": "Heroic Helmet",
+    "ton": 224.38,
+    "value": 22440,
+    "income": 112,
+    "rarity": "legendary"
+  },
+  {
+    "id": "scared_cat",
+    "name": "Scared Cat",
+    "ton": 338.99,
+    "value": 33900,
+    "income": 170,
+    "rarity": "legendary"
+  },
+  {
+    "id": "precious_peach",
+    "name": "Precious Peach",
+    "ton": 340.85,
+    "value": 34080,
+    "income": 170,
+    "rarity": "legendary"
+  },
+  {
+    "id": "durovs_cap",
+    "name": "Durov's Cap",
+    "ton": 504.9,
+    "value": 50490,
+    "income": 252,
+    "rarity": "mythic"
+  },
+  {
+    "id": "intelligence_cup",
+    "name": "Intelligence Cup",
+    "ton": 1390.0,
+    "value": 139000,
+    "income": 695,
+    "rarity": "mythic"
+  },
+  {
+    "id": "algorithm_cup",
+    "name": "Algorithm Cup",
+    "ton": 1550.0,
+    "value": 155000,
+    "income": 775,
+    "rarity": "mythic"
+  },
+  {
+    "id": "heart_locket",
+    "name": "Heart Locket",
+    "ton": 1645.0,
+    "value": 164500,
+    "income": 822,
+    "rarity": "mythic"
+  },
+  {
+    "id": "plush_pepe",
+    "name": "Plush Pepe",
+    "ton": 8587.0,
+    "value": 858700,
+    "income": 4294,
+    "rarity": "mythic"
+  }
+]

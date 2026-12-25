@@ -1,0 +1,106 @@
+Сгенерируй 21 отдельное изображение — по одному на каждый блок ниже. Соблюдай соотношение сторон и назначение файла из заголовка. Не добавляй текст, буквы, логотипы, водяные знаки, рамки и элементы интерфейса. Единый стиль серии: почти чёрный фон, глянцевые объёмные формы, низкий свет и один кислотно-лаймовый контровой свет.
+
+==================================================
+01/21 · КЕЙС «СТАРТ» · файл cases/starter.png · 3:2
+==================================================
+Premium collectible game illustration for a dark mobile roguelike, 3:2 aspect ratio. A small opened starter treasure chest made of warm wood and brushed steel, slightly worn, with a parchment map, two cream-colored dice with black pips, a lit birthday candle and a tiny colorful jester hat peeking out. Warm amber light glows from inside the chest; a thin acid-lime rim light touches the metal edge. Friendly, inviting, first-step adventure mood. Near-black charcoal background (#0D0F10), centered composition with generous empty padding, chunky glossy 3D toy-like shapes with painted finish, hard clean silhouettes, low-key studio lighting, one acid-lime rim light (#D8FF3F) and warm bone-white highlights, rich saturated colors on the subject only, crisp edges, high detail. No background gradient, no fog, no glow bloom, no text, no letters, no logos, no watermarks, no borders, no frames, no UI.
+
+==================================================
+02/21 · КЕЙС «НЕОН» · файл cases/neon.png · 3:2
+==================================================
+Premium collectible game illustration for a dark mobile roguelike, 3:2 aspect ratio. A sleek black-and-chrome chest with curved neon tubes in electric violet and cyan, a crystal ball with a tiny ghost inside sitting on top, a chrome eternal rose and a small pink teddy bear charm beside it. Cool electric light spills from the open lid, with a single acid-lime highlight on the chrome edge. Modern, pricey, nightlife mood. Near-black charcoal background (#0D0F10), centered composition with generous empty padding, chunky glossy 3D toy-like shapes with painted finish, hard clean silhouettes, low-key studio lighting, one acid-lime rim light (#D8FF3F) and cool cyan-violet highlights, rich saturated colors on the subject only, crisp edges, high detail. No background gradient, no fog, no glow bloom, no text, no letters, no logos, no watermarks, no borders, no frames, no UI.
+
+==================================================
+03/21 · КЕЙС «ЛЕГЕНДА» · файл cases/legend.png · 3:2
+==================================================
+Premium collectible game illustration for a dark mobile roguelike, 3:2 aspect ratio. An ornate black-and-gold chest with a heavy crown-shaped lid and engraved filigree, a graceful black cat with huge bright green eyes sitting next to it, a ruby heart-shaped locket with gold details and a golden Spartan-style helmet resting by the chest. Regal, mysterious, slightly dangerous treasure mood, warm gold interior light and one acid-lime rim highlight. Near-black charcoal background (#0D0F10), centered composition with generous empty padding, chunky glossy 3D toy-like shapes with painted finish, hard clean silhouettes, low-key studio lighting, rich saturated colors on the subject only, crisp edges, high detail. No background gradient, no fog, no glow bloom, no text, no letters, no logos, no watermarks, no borders, no frames, no UI.
+
+==================================================
+04/21 · КЕЙС «МИФИЧЕСКИЙ» · файл cases/mythic.png · 3:2
+==================================================
+Premium collectible game illustration for a dark mobile roguelike, 3:2 aspect ratio. A mythic obsidian chest wrapped in dark vines and cracked gold trim. On top sits a cheerful bright green frog king wearing a small golden crown and holding a pink heart gem; nearby are a dark cap with a silver paper-plane emblem and a glowing golden hourglass. A thin acid-lime arc of sparks circles the chest. Luxurious, eerie, legendary collectible mood. Near-black charcoal background (#0D0F10), centered composition with generous empty padding, chunky glossy 3D toy-like shapes with painted finish, hard clean silhouettes, low-key studio lighting, one acid-lime rim light (#D8FF3F) and warm bone-white highlights, rich saturated colors on the subject only, crisp edges, high detail. No background gradient, no fog, no glow bloom, no text, no letters, no logos, no watermarks, no borders, no frames, no UI.
+
+==================================================
+05/21 · ИГРА DICE OF KARMA · файл games/karma.png · 3:2
+==================================================
+Premium collectible game illustration for a dark mobile roguelike, 3:2 aspect ratio. A large bone-white stylized skull with a small glowing acid-lime diamond on its forehead resting on black velvet, three cream-colored dice with black pips tumbling around it, a thin acid-lime ring behind the skull. Occult but playful tabletop roguelike mood. Near-black charcoal background (#0D0F10), centered composition with generous empty padding, chunky glossy 3D toy-like shapes, hard clean silhouettes, low-key studio lighting, one acid-lime rim light (#D8FF3F), rich saturated colors only on the subject, crisp edges, high detail. No background gradient, no fog, no glow bloom, no text, no letters, no logos, no watermarks, no borders, no frames, no UI.
+
+==================================================
+06/21 · ИГРА «ДУЭЛЬ» · файл games/duel.png · 3:2
+==================================================
+Premium collectible game illustration for a dark mobile roguelike, 3:2 aspect ratio. Two collectible gifts facing off on a dark stage: a glossy ruby heart-shaped locket with gold filigree on the left and a dark cap with a silver paper-plane emblem on the right, tilted toward each other. Between them a bold acid-lime circular badge with a black crossed-swords symbol. Symmetrical stand-off, tense but playful. Near-black charcoal background (#0D0F10), centered composition with generous empty padding, chunky glossy 3D toy-like shapes, hard clean silhouettes, low-key studio lighting, one acid-lime rim light (#D8FF3F), rich saturated colors on the gifts only, crisp edges, high detail. No background gradient, no fog, no glow bloom, no text, no letters, no logos, no watermarks, no borders, no frames, no UI.
+
+==================================================
+07/21 · ИГРА «МИНЫ» · файл games/mines.png · 3:2
+==================================================
+Premium collectible game illustration for a dark mobile roguelike, 3:2 aspect ratio. A cute black cat with huge glowing green eyes peeking over a dark 4x4 grid of rounded charcoal tiles. Three tiles are flipped open: two show bright green gems, one shows a small red bomb with a lit fuse. Playful tension, clean geometry. Near-black charcoal background (#0D0F10), centered composition with generous empty padding, chunky glossy 3D toy-like shapes, hard clean silhouettes, low-key studio lighting, one acid-lime rim light on the cat, rich saturated colors on the gems and bomb only, crisp edges, high detail. No background gradient, no fog, no glow bloom, no text, no letters, no logos, no watermarks, no borders, no frames, no UI.
+
+==================================================
+08/21 · ЧЕРЕП «ПУТНИК» · файл skulls/pilgrim.png · 1:1
+==================================================
+Square 1:1 game item emblem on a solid flat charcoal background (#141517). A bold flat-3D stylized bone-white skull wearing a simple traveler's hood, with a small acid-lime compass star glowing on its forehead. Minimal palette: bone white (#ECE7DA), charcoal, acid-lime accent (#D8FF3F). Thick clean shapes, centered, strong silhouette readable at 32 pixels, slight glossy bevel. No text, no letters, no logos, no watermark, no frame, no background gradient, no fog.
+
+==================================================
+09/21 · ЧЕРЕП «ШЕСТЁРКА» · файл skulls/six.png · 1:1
+==================================================
+Square 1:1 game item emblem on a solid flat charcoal background (#141517). A bold flat-3D stylized bone-white skull merged with a rounded die showing six acid-lime pips, one eye socket shaped like a die face. Minimal palette: bone white (#ECE7DA), charcoal, acid-lime accent (#D8FF3F). Thick clean shapes, centered, strong silhouette readable at 32 pixels, slight glossy bevel. No text, no letters, no logos, no watermark, no frame, no background gradient, no fog.
+
+==================================================
+10/21 · ЧЕРЕП «БЛИЗНЕЦЫ» · файл skulls/pair.png · 1:1
+==================================================
+Square 1:1 game item emblem on a solid flat charcoal background (#141517). Two mirrored small bone-white skulls facing each other like twins, each with one acid-lime eye, joined at the back into one bold emblem. Minimal palette: bone white (#ECE7DA), charcoal, acid-lime accent (#D8FF3F). Thick clean flat-3D shapes, centered, strong silhouette readable at 32 pixels, slight glossy bevel. No text, no letters, no logos, no watermark, no frame, no background gradient, no fog.
+
+==================================================
+11/21 · ЧЕРЕП «НЕЧЁТ» · файл skulls/odd.png · 1:1
+==================================================
+Square 1:1 game item emblem on a solid flat charcoal background (#141517). A bold flat-3D stylized bone-white skull with spiky star-shaped sparks around it and three floating acid-lime dots in a triangle. Minimal palette: bone white (#ECE7DA), charcoal, acid-lime accent (#D8FF3F), tiny warm ember accent. Thick clean shapes, centered, strong silhouette readable at 32 pixels, slight glossy bevel. No text, no letters, no numbers, no logos, no watermark, no frame, no background gradient, no fog.
+
+==================================================
+12/21 · ЧЕРЕП «ИГРОК» · файл skulls/gambler.png · 1:1
+==================================================
+Square 1:1 game item emblem on a solid flat charcoal background (#141517). A bold flat-3D stylized bone-white skull wearing a green poker visor and a cocky grin, a black poker chip with an acid-lime edge beside it. Minimal palette: bone white (#ECE7DA), charcoal, acid-lime accent (#D8FF3F), deep green visor. Thick clean shapes, centered, strong silhouette readable at 32 pixels, slight glossy bevel. No text, no letters, no numbers, no logos, no watermark, no frame, no background gradient, no fog.
+
+==================================================
+13/21 · ЧЕРЕП «ЗМЕЙ» · файл skulls/straight.png · 1:1
+==================================================
+Square 1:1 game item emblem on a solid flat charcoal background (#141517). A bold flat-3D stylized bone-white skull with a sleek acid-lime snake winding through its eye sockets in an S-curve, snake tongue out. Minimal palette: bone white (#ECE7DA), charcoal, acid-lime accent (#D8FF3F). Thick clean shapes, centered, strong silhouette readable at 32 pixels, slight glossy bevel. No text, no letters, no logos, no watermark, no frame, no background gradient, no fog.
+
+==================================================
+14/21 · ЧЕРЕП «ПУСТОТА» · файл skulls/low.png · 1:1
+==================================================
+Square 1:1 game item emblem on a solid flat charcoal background (#141517). A hollow, mysterious bone-white skull with a single glowing acid-lime "1" die pip between its eyes and a pale steel-blue inner glow inside the eye sockets. Minimal palette: bone white (#ECE7DA), charcoal, acid-lime accent (#D8FF3F), pale steel-blue. Thick clean flat-3D shapes, centered, strong silhouette readable at 32 pixels, slight glossy bevel. No text, no letters, no logos, no watermark, no frame, no background gradient, no fog.
+
+==================================================
+15/21 · ЧЕРЕП «ОЧАГ» · файл skulls/full.png · 1:1
+==================================================
+Square 1:1 game item emblem on a solid flat charcoal background (#141517). A bold flat-3D stylized bone-white skull with a small warm hearth flame burning on top of its head like a crown. Minimal palette: bone white (#ECE7DA), charcoal, golden amber (#F2C14E), tiny acid-lime accent (#D8FF3F). Thick clean shapes, centered, strong silhouette readable at 32 pixels, slight glossy bevel. No text, no letters, no logos, no watermark, no frame, no background gradient, no fog.
+
+==================================================
+16/21 · ЧЕРЕП «ВЛАДЫКА» · файл skulls/four.png · 1:1
+==================================================
+Square 1:1 game item emblem on a solid flat charcoal background (#141517). A bold flat-3D stylized bone-white skull wearing a sharp golden crown with four points, a four-pointed acid-lime gem set in the crown. Minimal palette: bone white (#ECE7DA), charcoal, gold (#F2C14E), acid-lime accent (#D8FF3F). Thick clean shapes, centered, strong silhouette readable at 32 pixels, slight glossy bevel. No text, no letters, no numbers, no logos, no watermark, no frame, no background gradient, no fog.
+
+==================================================
+17/21 · ЧЕРЕП «ЧЁТ» · файл skulls/even.png · 1:1
+==================================================
+Square 1:1 game item emblem on a solid flat charcoal background (#141517). A bold flat-3D stylized bone-white skull with symmetrical pairs of acid-lime dots floating around it like die pips: two dots on each side. Minimal palette: bone white (#ECE7DA), charcoal, acid-lime accent (#D8FF3F). Thick clean shapes, centered, strong silhouette readable at 32 pixels, slight glossy bevel. No text, no letters, no numbers, no logos, no watermark, no frame, no background gradient, no fog.
+
+==================================================
+18/21 · ЧЕРЕП «ЛИШНЯЯ РУКА» · файл skulls/hand.png · 1:1
+==================================================
+Square 1:1 game item emblem on a solid flat charcoal background (#141517). A bold flat-3D stylized bone-white skull with three tiny cream dice fanned out behind its head like a card hand, acid-lime pips. Minimal palette: bone white (#ECE7DA), charcoal, acid-lime accent (#D8FF3F). Thick clean shapes, centered, strong silhouette readable at 32 pixels, slight glossy bevel. No text, no letters, no logos, no watermark, no frame, no background gradient, no fog.
+
+==================================================
+19/21 · ЧЕРЕП «ЗЕРКАЛО» · файл skulls/mirror.png · 1:1
+==================================================
+Square 1:1 game item emblem on a solid flat charcoal background (#141517). A bold flat-3D stylized bone-white skull mirrored in a cracked glass shard behind it, acid-lime cracks running through its forehead. Minimal palette: bone white (#ECE7DA), charcoal, acid-lime accent (#D8FF3F), cold glass blue-grey. Thick clean shapes, centered, strong silhouette readable at 32 pixels, slight glossy bevel. No text, no letters, no logos, no watermark, no frame, no background gradient, no fog.
+
+==================================================
+20/21 · ЧЕРЕП «КАЛЬМА» · файл skulls/karma.png · 1:1
+==================================================
+Square 1:1 game item emblem on a solid flat charcoal background (#141517). A bold flat-3D stylized bone-white skull with small curved horns, a fierce grin, surrounded by a stylized flat acid-lime and ember-red flame aura. Minimal palette: bone white (#ECE7DA), charcoal, acid-lime accent (#D8FF3F), ember red-orange. Thick clean shapes, centered, strong silhouette readable at 32 pixels, slight glossy bevel. No text, no letters, no logos, no watermark, no frame, no background gradient, no fog.
+
+==================================================
+21/21 · ЧЕРЕП «ВРАТА» · файл skulls/gate.png · 1:1
+==================================================
+Square 1:1 game item emblem on a solid flat charcoal background (#141517). A bold flat-3D stylized bone-white skull shaped like an arched stone doorway with a keyhole in its forehead and bright acid-lime light shining through the opening. Minimal palette: bone white (#ECE7DA), charcoal, acid-lime accent (#D8FF3F), warm stone grey. Thick clean shapes, centered, strong silhouette readable at 32 pixels, slight glossy bevel. No text, no letters, no logos, no watermark, no frame, no background gradient, no fog.
