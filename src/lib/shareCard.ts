@@ -1,6 +1,6 @@
 import { GIFT_IMAGE, type Gift, type Rarity } from '@/data/catalog'
 import type { ProfileAccent, ProfileBackground } from '@/data/profileThemes'
-import { fmt, fmtShort } from './format'
+import { cardLast4, fmt, fmtShort } from './format'
 
 export interface ShareCardFeatured {
   gift: Gift
@@ -21,6 +21,8 @@ export interface ShareCardData {
   featured: ShareCardFeatured[]
   background: ProfileBackground
   accent: ProfileAccent
+  /** Дизайн 3D-карты (0..8) — задаёт рисунок бликов на шаринговой карточке. */
+  designIndex: number
 }
 
 const W = 1080
@@ -164,6 +166,151 @@ function drawSticker(
   ctx.restore()
 }
 
+/**
+ * Настроение выбранного шейдера на canvas: у каждого из девяти дизайнов
+ * карты свой рисунок бликов, чтобы PNG в чате совпадал с картой в профиле.
+ */
+function paintDesignGlow(
+  ctx: CanvasRenderingContext2D,
+  cx0: number,
+  cy0: number,
+  cw: number,
+  ch: number,
+  designIndex: number,
+  bg: ProfileBackground,
+  accent: ProfileAccent,
+) {
+  const blob = (
+    x: number,
+    y: number,
+    rx: number,
+    ry: number,
+    color: string,
+    alpha: number,
+    angle = 0,
+  ) => {
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(angle)
+    ctx.scale(1, ry / rx)
+    const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, rx)
+    gradient.addColorStop(0, color)
+    gradient.addColorStop(1, 'rgba(0,0,0,0)')
+    ctx.globalAlpha = alpha
+    ctx.fillStyle = gradient
+    ctx.beginPath()
+    ctx.arc(0, 0, rx, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.restore()
+  }
+
+  const mode = ((designIndex % 9) + 9) % 9
+  ctx.save()
+  if (mode === 0) {
+    // Шёлк — мягкие диагональные волны
+    blob(cx0 + 730, cy0 + 130, 400, 150, accent.color, 0.42, -0.35)
+    blob(cx0 + 250, cy0 + 520, 440, 150, bg.from, 0.6, -0.35)
+    blob(cx0 + 520, cy0 + 310, 320, 110, '#ffffff', 0.16, -0.35)
+  } else if (mode === 1) {
+    // Аврора — вертикальные ленты света
+    blob(cx0 + 430, cy0 + 190, 180, 430, accent.color, 0.44, 0.35)
+    blob(cx0 + 730, cy0 + 360, 150, 390, bg.from, 0.62, -0.3)
+    blob(cx0 + 870, cy0 + 160, 110, 300, '#ffffff', 0.15, 0.22)
+  } else if (mode === 2) {
+    // Призма — радужные клинья
+    for (let i = 0; i < 4; i++) {
+      blob(
+        cx0 + 620 + i * 74,
+        cy0 + 210 + i * 66,
+        320,
+        86,
+        i % 2 ? '#ffffff' : accent.color,
+        0.22,
+        -0.5 + i * 0.17,
+      )
+    }
+  } else if (mode === 3) {
+    // Круги — концентрические кольца
+    blob(cx0 + 760, cy0 + 250, 180, 180, accent.color, 0.3)
+    ctx.lineWidth = 24
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath()
+      ctx.arc(cx0 + 780, cy0 + 250, 70 + i * 62, 0, Math.PI * 2)
+      ctx.strokeStyle = i % 2 ? bg.from : '#ffffff'
+      ctx.globalAlpha = i % 2 ? 0.42 : 0.16
+      ctx.stroke()
+    }
+  } else if (mode === 4) {
+    // Сетка — перспективные линии
+    blob(cx0 + 780, cy0 + 120, 320, 200, accent.color, 0.24)
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)'
+    ctx.lineWidth = 2
+    for (let i = 0; i < 9; i++) {
+      ctx.beginPath()
+      ctx.moveTo(cx0 + 520 + i * 56, cy0)
+      ctx.lineTo(cx0 + 430 + i * 78, cy0 + ch)
+      ctx.stroke()
+    }
+    for (let i = 0; i < 6; i++) {
+      const y = cy0 + 70 + i * i * 15
+      ctx.beginPath()
+      ctx.moveTo(cx0 + 380, y)
+      ctx.lineTo(cx0 + cw, y)
+      ctx.stroke()
+    }
+  } else if (mode === 5) {
+    // Туманность — цветные облака
+    blob(cx0 + 760, cy0 + 180, 340, 260, accent.color, 0.42)
+    blob(cx0 + 890, cy0 + 470, 310, 250, bg.from, 0.78)
+    blob(cx0 + 520, cy0 + 420, 250, 210, '#ffffff', 0.13)
+  } else if (mode === 6) {
+    // Ленты — длинные диагональные полосы
+    for (let i = 0; i < 3; i++) {
+      blob(
+        cx0 + 900 - i * 140,
+        cy0 + 70 + i * 160,
+        500,
+        56,
+        i === 1 ? '#ffffff' : accent.color,
+        0.3,
+        -0.55,
+      )
+    }
+  } else if (mode === 7) {
+    // Вихрь — спиральные мазки
+    for (let i = 0; i < 5; i++) {
+      const angle = (i / 5) * Math.PI * 2
+      blob(
+        cx0 + 770 + Math.cos(angle) * 96,
+        cy0 + 280 + Math.sin(angle) * 80,
+        270,
+        66,
+        i % 2 ? accent.color : '#ffffff',
+        0.26,
+        angle + 0.6,
+      )
+    }
+  } else {
+    // Витражи — цветные грани
+    const panes: [number, number, number, string, number][] = [
+      [cx0 + 640, cy0 + 20, 210, accent.color, 0.36],
+      [cx0 + 960, cy0 + 210, 230, bg.from, 0.82],
+      [cx0 + 760, cy0 + 430, 250, accent.color, 0.26],
+      [cx0 + 960, cy0 + 580, 190, '#ffffff', 0.15],
+    ]
+    for (const [x, y, r, color, alpha] of panes) blob(x, y, r, r * 0.82, color, alpha, 0.4)
+    ctx.strokeStyle = 'rgba(0,0,0,0.32)'
+    ctx.lineWidth = 8
+    ctx.beginPath()
+    ctx.moveTo(cx0 + 560, cy0)
+    ctx.lineTo(cx0 + cw, cy0 + 330)
+    ctx.moveTo(cx0 + 600, cy0 + ch)
+    ctx.lineTo(cx0 + cw, cy0 + 120)
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+
 export async function renderShareCard(data: ShareCardData): Promise<Blob> {
   try {
     await Promise.all([
@@ -247,6 +394,9 @@ export async function renderShareCard(data: ShareCardData): Promise<Blob> {
   grad.addColorStop(1, bg.to)
   ctx.fillStyle = grad
   ctx.fillRect(cx0, cy0, cw, ch)
+
+  // Блики выбранного дизайна 3D-карты
+  paintDesignGlow(ctx, cx0, cy0, cw, ch, data.designIndex, bg, accent)
 
   // Мягкий блик и диагональный паттерн карты
   const soft = ctx.createRadialGradient(cx0 + 140, cy0 + 20, 0, cx0 + 140, cy0 + 20, 620)
@@ -369,7 +519,7 @@ export async function renderShareCard(data: ShareCardData): Promise<Blob> {
   ctx.fillStyle = 'rgba(255,255,255,0.7)'
   ctx.font = font(600, 20, 'body')
   setTracking(ctx, 2)
-  const number = `•••• ${String(1000 + (Math.round(data.balance) % 9000)).padStart(4, '0')}`
+  const number = `•••• ${cardLast4(data.handle)}`
   ctx.fillText(number, 104, 696)
   ctx.textAlign = 'right'
   ctx.font = font(500, 18, 'body')

@@ -17,7 +17,7 @@ export default defineConfig({
     port: 5173,
   },
   build: {
-    // Движок шейдеров (`shaders`, ~1.2 МБ) намеренно вынесен в ленивый чанк 3D-карты профиля.
-    chunkSizeWarningLimit: 1300,
+    // Мини-апп собирается в один бандл (~155 КБ gzip); предупреждаем только при заметном росте.
+    chunkSizeWarningLimit: 600,
   },
 })

@@ -55,3 +55,16 @@ export function pct(value: number): string {
   if (value >= 1) return `${value.toFixed(1).replace('.', ',').replace(/,0$/, '')}%`
   return `${value.toFixed(2).replace('.', ',').replace(/,?0+$/, '')}%`
 }
+
+/**
+ * Стабильные последние 4 цифры «номера» карты из @handle: номер не должен
+ * меняться, когда игрок забирает награду или тратит монеты.
+ */
+export function cardLast4(seed: string): string {
+  let hash = 0x811c9dc5
+  for (let i = 0; i < seed.length; i++) {
+    hash ^= seed.charCodeAt(i)
+    hash = Math.imul(hash, 0x01000193)
+  }
+  return String(1000 + ((hash >>> 0) % 9000))
+}

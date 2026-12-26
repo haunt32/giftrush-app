@@ -2,14 +2,51 @@ import { ArrowRight, Bomb, Gem, Swords } from 'lucide-react'
 import { ArtImage } from './ArtImage'
 import { Dice } from './Dice'
 import { GiftArt } from './GiftArt'
+import { KarmaSkullCharacter } from './GameCrests'
 
-type GameKey = 'karma' | 'duel' | 'mines' | 'upgrade'
+type GameKey = 'karma' | 'duel' | 'mines' | 'upgrade' | 'jump'
 
 const GAME_ALT: Record<GameKey, string> = {
   karma: 'Dice of Karma: рогалик с кубиками и черепами',
   duel: 'Дуэль: ставка подарком, победитель забирает оба',
   mines: 'Мины: двенадцать клеток и две мины',
   upgrade: 'Апгрейд: обменяйте подарок на более дорогой',
+  jump: 'Прыжок Кальмы: черепок перепрыгивает люки на дороге',
+}
+
+function JumpFallback() {
+  return (
+    <div className="cover-art cover-art--jump" aria-hidden="true">
+      <span className="cover-jump__moon" />
+      <span className="cover-jump__house cover-jump__house--a" />
+      <span className="cover-jump__house cover-jump__house--b" />
+      <span className="cover-jump__house cover-jump__house--c" />
+      <span className="cover-jump__road">
+        <i />
+        <i />
+      </span>
+      <span className="cover-jump__car">
+        <TopCarGlyph />
+      </span>
+      <span className="cover-jump__skull">
+        <KarmaSkullCharacter />
+      </span>
+    </div>
+  )
+}
+
+/** Маленькая машина сверху для обложки «Прыжка». */
+function TopCarGlyph() {
+  return (
+    <svg viewBox="0 0 64 112" className="cover-jump__car-svg">
+      <rect x="9" y="8" width="46" height="94" rx="16" fill="#ff5d5d" />
+      <path d="M17 40c9-5 21-5 30 0l-4 14H21Z" fill="#9FDCFF" opacity="0.86" />
+      <rect x="19" y="60" width="26" height="18" rx="6" fill="rgba(0,0,0,0.16)" />
+      <path d="M20 86h24l-3 8H23Z" fill="#9FDCFF" opacity="0.6" />
+      <rect x="13" y="96" width="9" height="5" rx="2.5" fill="#FFE27A" />
+      <rect x="42" y="96" width="9" height="5" rx="2.5" fill="#FFE27A" />
+    </svg>
+  )
 }
 
 function KarmaFallback() {
@@ -85,6 +122,7 @@ const FALLBACKS: Record<GameKey, () => React.JSX.Element> = {
   duel: DuelFallback,
   mines: MinesFallback,
   upgrade: UpgradeFallback,
+  jump: JumpFallback,
 }
 
 export function GameCover({ game, eager = false, className }: { game: GameKey; eager?: boolean; className?: string }) {

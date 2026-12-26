@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Star, X } from 'lucide-react'
 import { CURRENT_USER, myRank, rankPlayers, type LeaderMetric } from '@/data/social'
 import { fmt, fmtShort } from '@/lib/format'
@@ -6,6 +6,7 @@ import { useGame } from '@/state/GameContext'
 import { Avatar } from './Avatar'
 import { CoinIcon } from './CoinIcon'
 import { PhoneDialog } from './PhoneDialog'
+import { Segmented } from './ui/Segmented'
 
 interface LeaderboardSheetProps {
   open: boolean
@@ -20,6 +21,7 @@ const METRIC_LABEL: Record<LeaderMetric, string> = {
 
 export function LeaderboardSheet({ open, onOpenChange, initialMetric = 'coins' }: LeaderboardSheetProps) {
   const { state } = useGame()
+  const titleId = useId()
   const [metric, setMetric] = useState<LeaderMetric>(initialMetric)
 
   useEffect(() => {
@@ -37,10 +39,17 @@ export function LeaderboardSheet({ open, onOpenChange, initialMetric = 'coins' }
   const meInRest = rest.some((row) => row.me)
 
   return (
-    <PhoneDialog open={open} onOpenChange={onOpenChange} className="max-h-[88%]">
+    <PhoneDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      className="max-h-[88%]"
+      labelledBy={titleId}
+    >
       <div className="sheet-head">
         <div>
-          <h2 className="sheet-title">Рейтинг клуба</h2>
+          <h2 className="sheet-title" id={titleId}>
+            Рейтинг клуба
+          </h2>
           <p className="sheet-subtitle">
             {metric === 'coins'
               ? 'Игроки с наибольшим запасом монет'
@@ -58,24 +67,15 @@ export function LeaderboardSheet({ open, onOpenChange, initialMetric = 'coins' }
       </div>
 
       <div className="sheet-body">
-        <div className="seg seg--full" role="group" aria-label="Метрика рейтинга">
-          <button
-            type="button"
-            className="seg-btn"
-            aria-pressed={metric === 'coins'}
-            onClick={() => setMetric('coins')}
-          >
-            <CoinIcon size={14} /> Монеты
-          </button>
-          <button
-            type="button"
-            className="seg-btn"
-            aria-pressed={metric === 'points'}
-            onClick={() => setMetric('points')}
-          >
-            <Star size={14} /> Очки
-          </button>
-        </div>
+        <Segmented<LeaderMetric>
+          ariaLabel="Метрика рейтинга"
+          value={metric}
+          onChange={setMetric}
+          options={[
+            { value: 'coins', label: 'Монеты', icon: <CoinIcon size={14} /> },
+            { value: 'points', label: 'Очки', icon: <Star size={14} /> },
+          ]}
+        />
 
         <div className="podium" style={{ marginTop: 12 }}>
           {podium.map((row, index) => {

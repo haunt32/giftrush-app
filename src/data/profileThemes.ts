@@ -1,6 +1,10 @@
+import { GIFT_FINISH_LABEL, type GiftFinish } from './catalog'
+
 export interface ProfileBackground {
   id: string
   name: string
+  /** Индекс WebGL-шейдера карты (0..8) из SHADERS_MAP. */
+  shader: number
   /** Градиент карты: верхний левый угол */
   from: string
   /** Градиент карты: нижний правый угол */
@@ -15,14 +19,17 @@ export interface ProfileBackground {
   muted: string
   /** Линии */
   line: string
-  /** Сколько улучшений подарков нужно, чтобы открыть фон */
+  /** Сколько улучшений подарков нужно, чтобы открыть фон (0 — не зависит от прокачки) */
   unlockAt: number
+  /** Если задано, фон открывается получением подарка с этой отделкой. */
+  finish?: GiftFinish
 }
 
 export const PROFILE_BACKGROUNDS: ProfileBackground[] = [
   {
     id: 'graphite',
     name: 'Графит',
+    shader: 0,
     from: '#2C3138',
     to: '#0C0D0F',
     bg: '#15171A',
@@ -35,6 +42,7 @@ export const PROFILE_BACKGROUNDS: ProfileBackground[] = [
   {
     id: 'wine',
     name: 'Бордо',
+    shader: 8,
     from: '#6B1B2D',
     to: '#1F080E',
     bg: '#3A0F1A',
@@ -47,6 +55,7 @@ export const PROFILE_BACKGROUNDS: ProfileBackground[] = [
   {
     id: 'forest',
     name: 'Хвоя',
+    shader: 1,
     from: '#1F7A4C',
     to: '#082115',
     bg: '#0F3824',
@@ -59,6 +68,7 @@ export const PROFILE_BACKGROUNDS: ProfileBackground[] = [
   {
     id: 'cobalt',
     name: 'Ночь',
+    shader: 5,
     from: '#2260C4',
     to: '#091730',
     bg: '#12305F',
@@ -71,6 +81,7 @@ export const PROFILE_BACKGROUNDS: ProfileBackground[] = [
   {
     id: 'amber',
     name: 'Янтарь',
+    shader: 6,
     from: '#C27622',
     to: '#361A07',
     bg: '#4A2C10',
@@ -83,6 +94,7 @@ export const PROFILE_BACKGROUNDS: ProfileBackground[] = [
   {
     id: 'myth',
     name: 'Мифика',
+    shader: 2,
     from: '#7B45D6',
     to: '#1B0E33',
     bg: '#2E1B4D',
@@ -92,7 +104,82 @@ export const PROFILE_BACKGROUNDS: ProfileBackground[] = [
     line: 'rgba(255,255,255,0.16)',
     unlockAt: 8,
   },
+  /* Фоны-подарки: открываются, когда в коллекции появляется вариант с отделкой. */
+  {
+    id: 'neon',
+    name: 'Неон',
+    finish: 'neon',
+    shader: 7,
+    from: '#18B6D8',
+    to: '#1B0B3D',
+    bg: '#081C2E',
+    panel: '#0D2A40',
+    ink: '#F2FBFF',
+    muted: '#A9D2E8',
+    line: 'rgba(130,220,255,0.22)',
+    unlockAt: 0,
+  },
+  {
+    id: 'gilded',
+    name: 'Позолота',
+    finish: 'gilded',
+    shader: 3,
+    from: '#D19A38',
+    to: '#2B1705',
+    bg: '#33210A',
+    panel: '#422C0D',
+    ink: '#FFF7E8',
+    muted: '#E8CC9B',
+    line: 'rgba(255,214,112,0.22)',
+    unlockAt: 0,
+  },
+  {
+    id: 'onyx',
+    name: 'Оникс',
+    finish: 'onyx',
+    shader: 4,
+    from: '#4A5565',
+    to: '#050608',
+    bg: '#101216',
+    panel: '#191C22',
+    ink: '#F5F7FB',
+    muted: '#AEB7C5',
+    line: 'rgba(190,205,230,0.18)',
+    unlockAt: 0,
+  },
+  {
+    id: 'royal',
+    name: 'Роял',
+    finish: 'royal',
+    shader: 2,
+    from: '#7650E0',
+    to: '#150B33',
+    bg: '#1D1242',
+    panel: '#2A1B58',
+    ink: '#F7F2FF',
+    muted: '#CDBDEF',
+    line: 'rgba(180,150,255,0.24)',
+    unlockAt: 0,
+  },
 ]
+
+export const GIFT_FINISHES = Object.keys(GIFT_FINISH_LABEL) as GiftFinish[]
+
+/** Открыт ли фон: обычные — по уровням прокачки, фоны-подарки — по полученной отделке. */
+export function isBackgroundUnlocked(
+  theme: ProfileBackground,
+  upgradeLevels: number,
+  unlockedFinishes: readonly GiftFinish[],
+): boolean {
+  if (theme.finish) return unlockedFinishes.includes(theme.finish)
+  return theme.unlockAt <= upgradeLevels
+}
+
+/** Подпись заблокированного фона-подарка: какой подарок нужен. */
+export function backgroundUnlockHint(theme: ProfileBackground): string {
+  if (theme.finish) return `Подарок ${GIFT_FINISH_LABEL[theme.finish]}`
+  return `Нужно ${theme.unlockAt} ур.`
+}
 
 export interface ProfileAccent {
   id: string
@@ -112,6 +199,15 @@ export const PROFILE_ACCENTS: ProfileAccent[] = [
 export const DEFAULT_PROFILE_BG = 'graphite'
 export const DEFAULT_PROFILE_ACCENT = 'lime'
 export const MAX_FEATURED_GIFTS = 3
+/** Последний индекс дизайна 3D-карты (0..8) — совпадает с длиной SHADERS_MAP. */
+export const MAX_CARD_DESIGN_INDEX = 8
+
+/** Валидирует индекс дизайна карты из состояния или localStorage; null — значение не подходит. */
+export function designIndexOrNull(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isInteger(value)) return null
+  if (value < 0 || value > MAX_CARD_DESIGN_INDEX) return null
+  return value
+}
 
 export function backgroundById(id: string): ProfileBackground {
   return PROFILE_BACKGROUNDS.find((item) => item.id === id) ?? PROFILE_BACKGROUNDS[0]

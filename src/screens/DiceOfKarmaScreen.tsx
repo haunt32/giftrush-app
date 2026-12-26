@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -539,6 +539,7 @@ function SkullDeckSheet({
   onAbandon: () => void
 }) {
   const [armed, setArmed] = useState(false)
+  const titleId = useId()
 
   useEffect(() => {
     if (!open) setArmed(false)
@@ -548,10 +549,17 @@ function SkullDeckSheet({
   const canAbandon = run !== null && (run.phase === 'playing' || run.phase === 'chooseSkull')
 
   return (
-    <PhoneDialog open={open} onOpenChange={onOpenChange} className="max-h-[88%]">
+    <PhoneDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      className="max-h-[88%]"
+      labelledBy={titleId}
+    >
       <div className="sheet-head">
         <div>
-          <h2 className="sheet-title">Колода черепов</h2>
+          <h2 className="sheet-title" id={titleId}>
+            Колода черепов
+          </h2>
           <p className="sheet-subtitle">
             Открыто {unlocked.length} из {SKULLS.length}
           </p>

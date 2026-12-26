@@ -1,4 +1,4 @@
-import type { Rarity } from './catalog'
+import { GIFTS, type Rarity } from './catalog'
 
 /** Пассивный доход коллекции копится 24 часа, затем начисление останавливается. */
 export const INCOME_CAP_HOURS = 24
@@ -44,11 +44,12 @@ export function winPoints(base: number): number {
 export const MYTHIC_CRAFT_COST = 15_000
 export const MYTHIC_CRAFT_GIFTS = 3
 
-/** Средняя стоимость равновероятного подарка из каталога (1 815 370 / 119 ≈ 15 255). */
-export const MYTHIC_CRAFT_AVERAGE_VALUE = 1_815_370 / 119
+/** Средняя стоимость равновероятного подарка из крафта (119 базовых + 56 вариантов). */
+export const MYTHIC_CRAFT_AVERAGE_VALUE =
+  GIFTS.reduce((acc, gift) => acc + gift.value, 0) / GIFTS.length
 
-/** Шанс каждого конкретного подарка в крафте, % (100 / 119 ≈ 0,84%). */
-export const MYTHIC_CRAFT_SINGLE_CHANCE = 100 / 119
+/** Шанс каждого конкретного подарка в крафте, % (100 / число подарков каталога). */
+export const MYTHIC_CRAFT_SINGLE_CHANCE = 100 / GIFTS.length
 
 /** ---------- Очки за демо-старт ---------- */
 

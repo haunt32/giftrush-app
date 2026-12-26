@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from 'react'
+import { useEffect, useState, type KeyboardEvent } from 'react'
 import { Play } from 'lucide-react'
 import { haptic } from '@/lib/telegram'
 import { useGame } from '@/state/GameContext'
@@ -8,18 +8,31 @@ import { Card, CardDescription, CardTitle } from '@/components/ui/Card'
 import { UpgradeScreen } from './UpgradeScreen'
 import { DuelGame } from './games/DuelGame'
 import { MinesGame } from './games/MinesGame'
+import { JumpGame } from './games/JumpGame'
 
-type GameView = 'upgrade' | 'duel' | 'mines'
+type GameView = 'upgrade' | 'duel' | 'mines' | 'jump'
+
+interface GamesScreenProps {
+  /** Полноэкранный режим: приложение прячет нижний док, пока идёт «Прыжок». */
+  onImmersiveChange?: (immersive: boolean) => void
+}
 
 /**
- * Игры: апгрейд, дуэль и мины. Dice of Karma теперь отдельная вкладка «Dice».
+ * Игры: апгрейд, дуэль, мины и «Прыжок Кальмы». Dice of Karma — отдельная вкладка «Dice».
  */
-export function GamesScreen() {
+export function GamesScreen({ onImmersiveChange }: GamesScreenProps) {
   const [game, setGame] = useState<GameView | null>(null)
+
+  useEffect(() => {
+    onImmersiveChange?.(game === 'jump')
+  }, [game, onImmersiveChange])
+
+  useEffect(() => () => onImmersiveChange?.(false), [onImmersiveChange])
 
   if (game === 'upgrade') return <UpgradeScreen onBack={() => setGame(null)} />
   if (game === 'duel') return <DuelGame onBack={() => setGame(null)} />
   if (game === 'mines') return <MinesGame onBack={() => setGame(null)} />
+  if (game === 'jump') return <JumpGame onBack={() => setGame(null)} />
 
   return <GamesHub onSelect={setGame} />
 }
@@ -36,6 +49,14 @@ function GamesHub({ onSelect }: { onSelect: (game: GameView) => void }) {
     meta: string
     cta: string
   }[] = [
+    {
+      id: 'jump',
+      kicker: 'Аркада · 4 сложности · до ×500',
+      title: 'Прыжок Кальмы',
+      desc: 'Черепок скачет по люкам через дорогу. Каждый шаг поднимает множитель, машина отнимает ставку.',
+      meta: `Забрано · ${stats.jumpsWon} · сбит · ${stats.jumpsLost}`,
+      cta: 'Играть',
+    },
     {
       id: 'upgrade',
       kicker: 'Колесо · шанс 1–89%',
@@ -79,7 +100,7 @@ function GamesHub({ onSelect }: { onSelect: (game: GameView) => void }) {
       <header className="topbar">
         <div className="min-w-0">
           <h1 className="topbar__title">Игры</h1>
-          <p className="topbar__sub">Апгрейд, дуэль и мины</p>
+          <p className="topbar__sub">Прыжок, апгрейд, дуэль и мины</p>
         </div>
         <BalancePill />
       </header>

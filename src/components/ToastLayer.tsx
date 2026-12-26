@@ -3,9 +3,8 @@ import { useGame } from '@/state/GameContext'
 
 export function ToastLayer() {
   const { toasts, dismissToast } = useGame()
-  if (toasts.length === 0) return null
   return (
-    <div className="toast-layer" aria-live="polite">
+    <div className="toast-layer" role="status" aria-live="polite" aria-atomic="false">
       {toasts.map((toast) => {
         const Icon =
           toast.tone === 'success' ? CheckCircle2 : toast.tone === 'error' ? AlertCircle : Info
@@ -20,10 +19,12 @@ export function ToastLayer() {
             key={toast.id}
             type="button"
             className="toast pointer-events-auto"
+            data-tone={toast.tone}
             data-leaving={toast.leaving ? 'true' : undefined}
+            aria-label={`${toast.text}. Скрыть уведомление`}
             onClick={() => dismissToast(toast.id)}
           >
-            <Icon size={16} color={color} strokeWidth={2.2} />
+            <Icon size={16} color={color} strokeWidth={2.2} aria-hidden="true" />
             <span>{toast.text}</span>
           </button>
         )

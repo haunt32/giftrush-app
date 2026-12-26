@@ -4,7 +4,7 @@ export function BrandLogo({ compact = false }: { compact?: boolean }) {
   return (
     <span className="brand-mark">
       <span className="brand-badge" aria-hidden="true">
-        <Gift size={17} strokeWidth={2.2} color="#fff" />
+        <Gift size={17} strokeWidth={2.2} />
       </span>
       {!compact && (
         <span className="brand-word">

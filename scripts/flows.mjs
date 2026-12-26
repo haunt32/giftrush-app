@@ -6,7 +6,7 @@ import path from 'node:path'
 const OUT = path.join(os.tmpdir(), 'opencode', 'shots')
 fs.mkdirSync(OUT, { recursive: true })
 const EDGE = process.env.EDGE_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
-const BASE = 'http://127.0.0.1:5173/'
+const BASE = process.env.BASE_URL || 'http://127.0.0.1:5173/'
 const KEY = 'giftrush-demo-v2'
 
 const browser = await chromium.launch({ executablePath: EDGE, headless: true })
@@ -39,7 +39,7 @@ async function state() {
   return page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? 'null'), KEY)
 }
 async function nav(label) {
-  await page.locator('.nav-item', { hasText: label }).click()
+  await page.locator('.lgd-link', { hasText: label }).click()
   await wait(500)
 }
 async function setQueue(values) {
@@ -72,6 +72,12 @@ await page.goto(BASE, { waitUntil: 'networkidle' })
 await page.evaluate(() => localStorage.clear())
 await page.reload({ waitUntil: 'networkidle' })
 await wait(800)
+
+check(
+  'Живой регион тостов смонтирован до первого уведомления',
+  (await page.locator('.toast-layer[role="status"]').count()) === 1 &&
+    (await page.locator('.toast-layer').innerText()) === '',
+)
 
 /* ---------------- 1. Старт: главная = игра, доход в профиле ---------------- */
 const s0 = await state()
@@ -126,6 +132,33 @@ await page.keyboard.press('Escape')
 await wait(400)
 check('Рейтинг закрывается по Escape', (await page.locator('.sheet-popup').count()) === 0)
 
+// Метрика, выбранная на главной, открывает лист рейтинга на той же вкладке.
+await page.locator('.home-top .seg-btn', { hasText: 'Очки' }).click()
+await wait(250)
+await page.locator('.section-link', { hasText: 'Весь топ' }).click()
+await wait(600)
+const homeMetricSheet = await page.evaluate(() => {
+  const popup = document.querySelector('.sheet-popup')
+  const pressed = [...(popup?.querySelectorAll('.seg-btn') ?? [])]
+    .find((btn) => btn.getAttribute('aria-pressed') === 'true')
+    ?.textContent?.trim()
+  const titleId = popup?.getAttribute('aria-labelledby')
+  return {
+    pressed,
+    subtitle: popup?.querySelector('.sheet-subtitle')?.textContent?.trim() ?? '',
+    title: titleId ? document.getElementById(titleId)?.textContent?.trim() : null,
+  }
+})
+check(
+  'Лист рейтинга с главной открывается на выбранной метрике и имеет доступное имя',
+  homeMetricSheet.pressed === 'Очки' &&
+    homeMetricSheet.subtitle.includes('очков') &&
+    homeMetricSheet.title === 'Рейтинг клуба',
+  JSON.stringify(homeMetricSheet),
+)
+await page.keyboard.press('Escape')
+await wait(350)
+
 /* ---------------- 2. Dice of Karma: отдельная вкладка из кнопки на главной ---------------- */
 await page.locator('.home-tile--karma').click()
 await wait(650)
@@ -139,7 +172,7 @@ check(
     (await page.locator('.karma-onboarding__dot').count()) === 4 &&
     (await page.locator('.karma-start').count()) === 0 &&
     sGuide.karma.tutorialSeen === false &&
-    (await page.locator('.nav-item[data-active="true"]').innerText()).toUpperCase().includes('DICE'),
+    (await page.locator('.lgd-link[aria-current="page"]').innerText()).toUpperCase().includes('DICE'),
   `step=${await page.locator('.karma-onboarding').getAttribute('data-step')} seen=${sGuide.karma.tutorialSeen}`,
 )
 await shot('f-03a-karma-guide')
@@ -409,18 +442,14 @@ check(
 await page.locator('button.quick-gift[aria-label^="Ставка: Jester Hat"]').click()
 await wait(350)
 check('Быстрая ставка: Jester Hat → Scared Cat = 1%', (await hubChance()).startsWith('1%'), await hubChance())
-await page.locator('button[aria-label^="Цель апгрейда"]').click()
-await wait(600)
-const targetTiles = page.locator('.sheet-popup .gift-tile')
+const targetTiles = page.locator('.target-tile')
 const targetCount = await targetTiles.count()
-check('Пикер цели: 100 целей с шансом ≥ 1% для Jester Hat', targetCount === 100, `tiles=${targetCount}`)
-check('Цель с шансом ниже 1% (Heart Locket) скрыта', (await page.locator('.sheet-popup .gift-tile', { hasText: 'Heart Locket' }).count()) === 0)
-await page.locator('.sheet-popup .gift-tile', { hasText: "Durov's Cap" }).click()
+check('Каталог целей: 100 целей с шансом ≥ 1% для Jester Hat', targetCount === 100, `tiles=${targetCount}`)
+check('Цель с шансом ниже 1% (Heart Locket) скрыта', (await page.locator('.target-tile', { hasText: 'Heart Locket' }).count()) === 0)
+await page.locator('.target-tile', { hasText: "Durov's Cap" }).click()
 await wait(550)
 check('Шанс для Jester Hat → Durov’s Cap = 1%', (await hubChance()).startsWith('1%'), await hubChance())
-await page.locator('button[aria-label^="Цель апгрейда"]').click()
-await wait(550)
-await page.locator('.sheet-popup .gift-tile', { hasText: 'Toy Bear' }).click()
+await page.locator('.target-tile', { hasText: 'Toy Bear' }).click()
 await wait(550)
 check('Шанс для Jester Hat → Toy Bear = 14%', (await hubChance()).startsWith('14%'), await hubChance())
 
@@ -593,8 +622,11 @@ await page.evaluate(() => {
 /* ---------------- 6. Кейсы и мифический крафт ---------------- */
 await nav('Кейсы')
 check(
-  'Кейсы: сетка из 4 обложек с ценой-пилюлей',
-  (await page.locator('.case-tile').count()) === 4 && (await page.locator('.case-tile__price').count()) === 4,
+  'Кейсы: 16 кейсов с ценой-пилюлей и шансом «только очки»',
+  (await page.locator('.case-tile').count()) === 16 &&
+    (await page.locator('.case-tile__price').count()) === 16 &&
+    (await page.locator('.case-tile__risk').count()) === 16 &&
+    (await page.locator('.case-tile__risk').first().innerText()).includes('25%'),
 )
 await shot('f-18-cases')
 await page.locator('.seg-btn', { hasText: 'Мифический крафт' }).click()
@@ -652,15 +684,20 @@ await wait(400)
 await page.locator('.case-tile', { hasText: 'Старт' }).click()
 await wait(600)
 check(
-  'Кейс: рулетка из 60 айтемов, RTP и EV в шапке',
+  'Кейс: рулетка из 60 айтемов, RTP и риск в шапке',
   (await page.locator('.roulette-item').count()) === 60 &&
     (await page.locator('.roulette-marker').count()) === 1 &&
-    (await page.locator('.case-meta').innerText()).includes('96.7%'),
+    (await page.locator('.case-meta').innerText()).includes('96.7%') &&
+    (await page.locator('.case-meta').innerText()).includes('Риск 25%'),
 )
 await shot('f-22-case-detail')
 const beforeCase = await state()
 const openBtn = page.locator('.case-actions .btn-primary')
 const openLabel = (await openBtn.innerText()).replace(/\s+/g, ' ')
+await page.evaluate(() => {
+  window.__caseRandom = Math.random
+  Math.random = () => 0 // гарантированно подарок, чтобы проверить выдачу и коллекцию
+})
 await openBtn.click()
 await openBtn.click({ force: true, timeout: 1200 }).catch(() => {})
 await wait(1600)
@@ -683,14 +720,158 @@ check(
   `всего подарков ${totalGifts(beforeCase)}→${totalGifts(afterCase)}`,
 )
 await shot('f-24-case-result')
-await page.locator('.phone-scroll').evaluate((el) => el.scrollTo(0, 620))
-await shot('f-25-case-chances')
-await page.locator('.section-link', { hasText: 'Всё содержимое' }).click()
+await page.evaluate(() => {
+  Math.random = window.__caseRandom
+})
+
+// Три кейса за раз: одна рулетка разъезжается в три дорожки, три карточки результата и общая стоимость.
+const beforeTriple = await state()
+await page.locator('.case-qty .seg-btn', { hasText: '3 кейса' }).click()
+await wait(350)
+const tripleCta = (await page.locator('.case-actions .btn-primary').innerText()).replace(/\s+/g, ' ')
+check(
+  'Кейс: выбор 1/2/3 кейса за раз меняет итог и подпись кнопки',
+  (await page.locator('.case-qty .seg-btn').count()) === 3 &&
+    (await page.locator('.case-qty .seg-btn[aria-pressed="true"]').innerText()).trim() === '3 кейса' &&
+    (await page.locator('.case-qty__total').innerText()).replace(/\s+/g, ' ').includes('3 000') &&
+    tripleCta.includes('Открыть 3 кейса') &&
+    tripleCta.includes('3 000') &&
+    (await page.locator('.result-card').count()) === 0,
+  tripleCta,
+)
+await shot('f-24a-case-qty3')
+await setQueue([0.1, 0.5, 0.9, 0.5, 0.99]) // 2 подарка (обычный + редкий) и 150 очков
+await page.locator('.case-actions .btn-primary').click()
+await wait(1200)
+const spinStage = await page.evaluate(() => {
+  const stage = document.querySelector('.roulette-stage')
+  return {
+    lanes: document.querySelectorAll('.roulette-lane').length,
+    phase: stage?.getAttribute('data-phase'),
+    fanned: stage?.getAttribute('data-fanned'),
+    qty: stage?.getAttribute('data-qty'),
+  }
+})
+check(
+  'Кейс ×3: во время спина одна рулетка разъехалась в 3 дорожки, кнопка и выбор заблокированы',
+  (await page.locator('.case-actions .btn-primary').isDisabled()) &&
+    (await page.locator('.case-qty .seg-btn').first().isDisabled()) &&
+    (await page.locator('.case-qty .seg').getAttribute('aria-disabled')) === 'true' &&
+    spinStage.lanes === 3 &&
+    spinStage.phase === 'spinning' &&
+    spinStage.fanned === 'true' &&
+    spinStage.qty === '3',
+  JSON.stringify(spinStage),
+)
+await shot('f-23b-triple-spinning')
+await wait(4000)
+const afterTriple = await state()
+const tripleUi = {
+  cards: await page.locator('.result-card').count(),
+  giftCards: await page.locator('.result-card:not(.result-card--points)').count(),
+  pointCards: await page.locator('.result-card--points').count(),
+  names: (await page.locator('.result-card__name').allInnerTexts()).join(' | '),
+  summary: (await page.locator('.result-deck__summary').innerText()).replace(/\s+/g, ' '),
+  cta: (await page.locator('.case-actions .btn-primary').innerText()).replace(/\s+/g, ' '),
+  won: await page.locator('.roulette-item[data-won="true"]').count(),
+  lanes: await page.locator('.roulette-lane').count(),
+  banners: await page.locator('.result-banner').count(),
+}
+check(
+  'Кейс ×3: списано 3 000, начислено +210 очков, выданы 2 подарка',
+  beforeTriple.balance - afterTriple.balance === 3000 &&
+    afterTriple.pointsEarned - beforeTriple.pointsEarned === 210 &&
+    afterTriple.stats.casesOpened - beforeTriple.stats.casesOpened === 3 &&
+    totalGifts(afterTriple) === totalGifts(beforeTriple) + 2 &&
+    countOf(afterTriple, 'party_sparkler') === countOf(beforeTriple, 'party_sparkler') + 1 &&
+    countOf(afterTriple, 'ufc_strike') === countOf(beforeTriple, 'ufc_strike') + 1,
+  `balance ${beforeTriple.balance}→${afterTriple.balance}, points +${afterTriple.pointsEarned - beforeTriple.pointsEarned}, всего подарков ${totalGifts(beforeTriple)}→${totalGifts(afterTriple)}`,
+)
+check(
+  'Кейс ×3: три дорожки с выигрышами, три карточки (2 подарка + очки), сводка и «Открыть ещё 3 кейса»',
+  tripleUi.cards === 3 &&
+    tripleUi.giftCards === 2 &&
+    tripleUi.pointCards === 1 &&
+    tripleUi.names.includes('Party Sparkler') &&
+    tripleUi.names.includes('150 очков') &&
+    tripleUi.names.includes('UFC Strike') &&
+    tripleUi.summary.includes('2 подарка в коллекции') &&
+    tripleUi.summary.includes('1 без подарка') &&
+    tripleUi.summary.includes('+210 очков') &&
+    tripleUi.cta.includes('Открыть ещё 3 кейса') &&
+    tripleUi.cta.includes('3 000') &&
+    tripleUi.lanes === 3 &&
+    tripleUi.won === 3 &&
+    tripleUi.banners === 0,
+  `${tripleUi.names} | ${tripleUi.summary} | ${tripleUi.cta}`,
+)
+await shot('f-24d-triple-result')
+await restoreRandom()
+await page.locator('.case-qty .seg-btn', { hasText: '1 кейс' }).click()
+await wait(350)
+check(
+  'Кейс: возврат к 1 кейсу очищает карточки, собирает одну ленту и возвращает цену 1 000',
+  (await page.locator('.result-card').count()) === 0 &&
+    (await page.locator('.roulette-lane').count()) === 1 &&
+    (await page.locator('.case-actions .btn-primary').innerText()).replace(/\s+/g, ' ').includes('1 000') &&
+    !(await page.locator('.case-actions .btn-primary').innerText()).includes('Открыть 3'),
+)
+
+await page.locator('.case-odds-link').click()
 await wait(700)
 const dropCards = await page.locator('.sheet-popup .drop-card').count()
-check('Лист содержимого: все 80 подарков «Старта» с шансами', dropCards === 80, `cards=${dropCards}`)
+const pointCards = await page.locator('.sheet-popup .drop-card--points').count()
+check(
+  'Лист состава: 80 подарков и 3 исхода «только очки» у «Старта»',
+  dropCards === 83 && pointCards === 3,
+  `cards=${dropCards}, points=${pointCards}`,
+)
 await page.keyboard.press('Escape')
 await wait(350)
+
+// Дорогой кейс за 100 000: шанс потерять ставку и получить только очки.
+const seeded = await state()
+seeded.balance = 500000
+await page.evaluate(({ key, next }) => localStorage.setItem(key, JSON.stringify(next)), {
+  key: KEY,
+  next: seeded,
+})
+await page.reload({ waitUntil: 'networkidle' })
+await wait(800)
+await nav('Кейсы')
+await page.locator('.case-tile', { hasText: 'Пламя Феникса' }).click()
+await wait(600)
+const phoenixMeta = (await page.locator('.case-meta').innerText()).replace(/\s+/g, ' ')
+check(
+  'Кейс за 100 000: RTP 82.3% и риск только очков 44%',
+  phoenixMeta.includes('100 000') && phoenixMeta.includes('82.3%') && phoenixMeta.includes('Риск 44%'),
+  phoenixMeta,
+)
+await shot('f-24b-phoenix-case')
+const beforeLossCase = await state()
+await page.evaluate(() => {
+  window.__caseRandom = Math.random
+  Math.random = () => 0.999 // последний исход — «только очки» (500)
+})
+await page.locator('.case-actions .btn-primary').click()
+await wait(5200)
+const afterLossCase = await state()
+const lossBanner = (await page.locator('.result-banner').innerText().catch(() => '')).replace(/\s+/g, ' ')
+check(
+  'Пламя Феникса: ставка 100 000 сгорела, подарок не выдан, начислены только очки (2 000 + 500)',
+  beforeLossCase.balance - afterLossCase.balance === 100000 &&
+    totalGifts(afterLossCase) === totalGifts(beforeLossCase) &&
+    afterLossCase.pointsEarned - beforeLossCase.pointsEarned === 2500 &&
+    /Без подарка/i.test(lossBanner) &&
+    (await page.locator('.roulette-item--points[data-won="true"]').count()) === 1,
+  `balance ${beforeLossCase.balance}→${afterLossCase.balance}, points +${afterLossCase.pointsEarned - beforeLossCase.pointsEarned}, banner=${lossBanner.slice(0, 60)}`,
+)
+await shot('f-24c-phoenix-loss')
+await page.evaluate(() => {
+  Math.random = window.__caseRandom
+})
+await page.locator('.case-detail-screen .back-btn').click()
+await wait(500)
 
 /* ---------------- 7. Персистентность после перезагрузки ---------------- */
 const beforeReload = await state()
@@ -708,29 +889,71 @@ check(
   `balance=${afterReload.balance} points=${afterReload.points} bestStage=${afterReload.karma.bestStage}`,
 )
 
-/* ---------------- 8. Профиль: 3D-карта, студия, прокачка, шаринг ---------------- */
+/* ---------------- 8. Профиль: карточка, студия, прокачка, шаринг ---------------- */
 await nav('Профиль')
-await page.waitForSelector('.shader-card', { timeout: 30000 })
-await wait(600)
 const tgText = (await page.locator('.tg-id').innerText()).replace(/\s+/g, ' ')
-const cardText = (await page.locator('.shader-card').textContent()).replace(/\s+/g, ' ')
-const cardDesign = await page.locator('.shader-card').getAttribute('data-design')
+const cardText = (await page.locator('.cs-card').innerText()).replace(/\s+/g, ' ')
 check(
-  'Профиль: Telegram-шапка, 3D-карта (баланс, подарки, очки) и места в топе',
+  'Профиль: Telegram-шапка, 3D-карта с шейдером, балансом и стикерами, места в топе',
   tgText.includes('Денис') &&
     tgText.includes('@denisrush') &&
-    cardText.includes('GIFT RUSH') &&
+    cardText.includes('GIFT WALLET') &&
     cardText.includes(fmtRu(afterReload.balance)) &&
-    cardText.includes('Подарков') &&
-    cardText.includes('Очки клуба') &&
     (await page.locator('.pf-rank-badge').count()) === 2 &&
-    (await page.locator('.pc-sticker').count()) >= 1 &&
-    (await page.locator('.shader-card-shell[data-gpu]').count()) === 1 &&
+    (await page.locator('.cs-sticker').count()) >= 1 &&
+    (await page.locator('.cs-card canvas').count()) >= 1 &&
     (await page.locator('.pf-points-badge').count()) === 1,
-  `design=${cardDesign} | ${tgText.slice(0, 50)} | ${cardText.slice(0, 70)}`,
+  `${tgText.slice(0, 60)} | ${cardText.slice(0, 60)}`,
 )
-check('Профиль: стиль «Неон» заблокирован до первого улучшения', await page.locator('.theme-swatch', { hasText: 'Неон' }).isDisabled())
+check('Профиль: фон «Хвоя» заблокирован до первого улучшения', await page.locator('.theme-swatch', { hasText: 'Хвоя' }).isDisabled())
 await shot('f-26-profile')
+const cardNumberFirst = (await page.locator('.cs-card .cs-number').first().innerText()).trim()
+
+// 3D-карта: наведение не переворачивает, клик и клавиатура переворачивают, дизайн не меняется.
+const designBeforeFlip = afterReload.profile.designIndex
+const cardLabelBefore = await page.locator('.cs-card').getAttribute('aria-label')
+await page.locator('.cs-card').hover()
+await wait(500)
+const cardLabelAfterHover = await page.locator('.cs-card').getAttribute('aria-label')
+await page.locator('.cs-card').click()
+await wait(750)
+const cardFlippedLabel = await page.locator('.cs-card').getAttribute('aria-label')
+const cardFlipLive = await page.locator('.cs-live').innerText()
+const cardTitleFlipped = await page.locator('.cs-card').getAttribute('title')
+const stateAfterCardClick = await state()
+await page.keyboard.press('ArrowRight')
+await wait(250)
+const designAfterArrow = (await state()).profile.designIndex
+await page.keyboard.press('Escape')
+await wait(750)
+const cardFrontLabel = await page.locator('.cs-card').getAttribute('aria-label')
+check(
+  '3D-карта: наведение не переворачивает, клик переворачивает, дизайн и Escape работают как надо',
+  cardLabelBefore.includes('Баланс') &&
+    cardLabelAfterHover === cardLabelBefore &&
+    cardFlippedLabel.includes('обратная сторона') &&
+    cardFlipLive.includes('Обратная сторона') &&
+    (cardTitleFlipped ?? '').includes('вернуть лицевую сторону') &&
+    cardFrontLabel.includes('Баланс') &&
+    stateAfterCardClick.profile.designIndex === designBeforeFlip &&
+    designAfterArrow === designBeforeFlip,
+  `label=${(cardFlippedLabel ?? '').slice(0, 48)}…, design=${stateAfterCardClick.profile.designIndex}`,
+)
+
+await page.locator('.cs-card').focus()
+await page.keyboard.press('Enter')
+await wait(650)
+const cardKbFlipped = await page.locator('.cs-card').getAttribute('aria-label')
+await page.keyboard.press('Space')
+await wait(650)
+const cardKbBack = await page.locator('.cs-card').getAttribute('aria-label')
+check(
+  '3D-карта: Enter и Space переворачивают карту без смены дизайна',
+  cardKbFlipped.includes('обратная сторона') &&
+    cardKbBack.includes('Баланс') &&
+    (await state()).profile.designIndex === designBeforeFlip,
+  `design=${(await state()).profile.designIndex}`,
+)
 
 const stateBeforeUpgrade = await state()
 const rows = page.locator('.stack-row')
@@ -766,33 +989,86 @@ if (pickedIndex >= 0) {
   await shot('f-27-profile-upgraded-stack')
 }
 
-check('Профиль: после улучшения стиль «Неон» открыт', !(await page.locator('.theme-swatch', { hasText: 'Неон' }).isDisabled()))
-await page.locator('.theme-swatch', { hasText: 'Неон' }).click()
+check('Профиль: после улучшения фон «Хвоя» открыт', !(await page.locator('.theme-swatch', { hasText: 'Хвоя' }).isDisabled()))
+await page.locator('.theme-swatch', { hasText: 'Хвоя' }).click()
 await wait(350)
 await page.locator('.accent-swatch', { hasText: 'Золото' }).click()
 await wait(350)
 const themed = await state()
 const pfCard = await page.evaluate(() => {
-  const el = document.querySelector('.shader-card')
-  const selected = document.querySelector('.style-swatch[aria-pressed="true"]')
-  const share = document.querySelector('.pf-share .ui-btn')
+  const screen = document.querySelector('.profile-screen')
+  const cs = getComputedStyle(screen)
+  const face = document.querySelector('.cs-face--front')
   return {
-    design: el?.getAttribute('data-design') ?? '',
-    pressed: (selected?.textContent ?? '').replace(/\s+/g, ' ').trim(),
-    shareBg: share ? getComputedStyle(share).backgroundColor : '',
+    from: cs.getPropertyValue('--pf-from').trim().toUpperCase(),
+    to: cs.getPropertyValue('--pf-to').trim().toUpperCase(),
+    background: face ? getComputedStyle(face).backgroundColor : '',
+    hasCanvas: Boolean(document.querySelector('.cs-card canvas')),
   }
 })
 check(
-  'Кастомизация: стиль «Неон» и акцент «Золото» применились к 3D-карте',
-  themed.profile.cardDesign === 'neon' &&
+  'Кастомизация: фон forest и акцент gold применились к 3D-карте',
+  themed.profile.bgId === 'forest' &&
     themed.profile.accentId === 'gold' &&
-    pfCard.design === 'Неон' &&
-    pfCard.pressed.includes('Неон') &&
-    pfCard.pressed.includes('Выбран'),
-  `cardDesign=${themed.profile.cardDesign}, accent=${themed.profile.accentId}, card=${pfCard.design}, share=${pfCard.shareBg}`,
+    themed.profile.designIndex === 1 &&
+    pfCard.from === '#1F7A4C' &&
+    pfCard.to === '#082115' &&
+    pfCard.background === 'rgb(8, 33, 21)' &&
+    pfCard.hasCanvas,
+  `bg=${themed.profile.bgId}, accent=${themed.profile.accentId}, design=${themed.profile.designIndex}, from=${pfCard.from}, to=${pfCard.to}`,
 )
 await page.locator('.phone-scroll').evaluate((el) => el.scrollTo(0, 0))
 await shot('f-28-profile-themed')
+
+/* Дизайн 3D-карты: пикер в студии, клик по карте только переворачивает, сохранение после перезагрузки */
+await page.locator('.phone-scroll').evaluate((el) => el.scrollTo(0, 0))
+await wait(300)
+await page.locator('.design-swatch', { hasText: 'Вихрь' }).click()
+await wait(400)
+const designPicked = await state()
+const pickedUi = await page.evaluate(() => ({
+  design: document.querySelector('.cs-card')?.getAttribute('data-design'),
+  title: document.querySelector('.cs-card')?.getAttribute('title') ?? '',
+  active: document.querySelector('.design-swatch[aria-pressed="true"]')?.textContent?.trim() ?? '',
+}))
+check(
+  'Дизайн карты: пикер «Вихрь» меняет шейдер и сохраняется в состоянии',
+  designPicked.profile.designIndex === 7 &&
+    pickedUi.design === '7' &&
+    pickedUi.title.includes('Вихрь') &&
+    pickedUi.active === 'Вихрь',
+  `designIndex=${designPicked.profile.designIndex}, active=${pickedUi.active}, title=${pickedUi.title}`,
+)
+
+await page.locator('.phone-scroll').evaluate((el) => el.scrollTo(0, 0))
+await wait(350)
+await page.locator('.cs-card').click()
+await wait(650)
+const afterCardClick = await state()
+const afterClickUi = await page.evaluate(() => ({
+  flipped: (document.querySelector('.cs-card')?.getAttribute('aria-label') ?? '').includes('обратная сторона'),
+  design: document.querySelector('.cs-card')?.getAttribute('data-design'),
+  active: document.querySelector('.design-swatch[aria-pressed="true"]')?.textContent?.trim() ?? '',
+}))
+check(
+  'Карта: клик переворачивает её, но не меняет дизайн «Вихрь» в пикере',
+  afterCardClick.profile.designIndex === 7 &&
+    afterClickUi.flipped &&
+    afterClickUi.design === '7' &&
+    afterClickUi.active === 'Вихрь',
+  `designIndex=${afterCardClick.profile.designIndex}, active=${afterClickUi.active}, flipped=${afterClickUi.flipped}`,
+)
+
+await page.reload({ waitUntil: 'networkidle' })
+await wait(700)
+await nav('Профиль')
+const reloadedDesign = await state()
+const reloadedTitle = await page.locator('.cs-card').getAttribute('title')
+check(
+  'Дизайн карты: выбранный шейдер сохраняется после перезагрузки',
+  reloadedDesign.profile.designIndex === 7 && (reloadedTitle ?? '').includes('Вихрь'),
+  `designIndex=${reloadedDesign.profile.designIndex}, title=${reloadedTitle}`,
+)
 
 const beforeFeatured = (await state()).profile.featured
 await page.locator('.gift-tile[aria-pressed="true"]').first().click()
@@ -832,6 +1108,12 @@ check(
   shareInfo && shareInfo.w === 1080 && shareInfo.h === 1350 && shareInfo.type === 'image/png' && shareInfo.size > 20000,
   JSON.stringify(shareInfo),
 )
+const shareDialogTitle = await page.evaluate(() => {
+  const dialog = document.querySelector('[role="dialog"]')
+  const labelledBy = dialog?.getAttribute('aria-labelledby')
+  return labelledBy ? document.getElementById(labelledBy)?.textContent?.trim() : null
+})
+check('Лист шаринга имеет доступное имя «Карточка профиля»', shareDialogTitle === 'Карточка профиля', String(shareDialogTitle))
 await shot('f-30-share-sheet')
 const imgSrc = await page.locator('.share-frame img').getAttribute('src')
 if (imgSrc?.startsWith('blob:')) {
@@ -854,6 +1136,21 @@ await profileSeg.scrollIntoViewIfNeeded()
 await profileSeg.click()
 await wait(350)
 check('Рейтинг в профиле: переключение на очки и своя строка', (await page.locator('.card .rank-row[data-me="true"]').count()) === 1)
+const segState = await page.evaluate(() => {
+  const seg = document.querySelector('.card .seg')
+  if (!seg) return null
+  return {
+    index: seg.style.getPropertyValue('--seg-index'),
+    count: seg.style.getPropertyValue('--seg-count'),
+    thumb: Boolean(seg.querySelector('.seg__thumb')),
+    pressed: seg.querySelector('.seg-btn[aria-pressed="true"]')?.textContent?.trim() ?? '',
+  }
+})
+check(
+  'Сегменты рейтинга: белая пилюля скользит к активному сегменту (--seg-index)',
+  segState?.thumb === true && segState.index === '1' && segState.count === '2' && segState.pressed === 'Очки',
+  JSON.stringify(segState),
+)
 check('Статистика: восемь показателей', (await page.locator('.stats-grid .stat-card').count()) === 8)
 await page.locator('.phone-scroll').evaluate((el) => el.scrollTo(0, el.scrollHeight))
 await shot('f-31-profile-bottom')
@@ -883,12 +1180,23 @@ check(
     afterReset.inventory.loot_bag === 1 &&
     afterReset.profile.bgId === 'graphite' &&
     afterReset.profile.accentId === 'lime' &&
-    afterReset.profile.cardDesign === 'acid' &&
+    afterReset.profile.designIndex === 0 &&
     afterReset.profile.featured.join(',') === 'heart_locket,scared_cat,loot_bag',
-  `balance=${afterReset.balance} points=${afterReset.points} bg=${afterReset.profile.bgId} accent=${afterReset.profile.accentId} skulls=${afterReset.karma.unlocked.join(',')}`,
+  `balance=${afterReset.balance} points=${afterReset.points} bg=${afterReset.profile.bgId} accent=${afterReset.profile.accentId} design=${afterReset.profile.designIndex} skulls=${afterReset.karma.unlocked.join(',')}`,
 )
 const resetText = await page.locator('.screen').innerText()
 check('Сброс: UI профиля обновился', resetText.includes('64 450') && resetText.includes('Оформление карты'))
+const cardNumberAfterReset = (await page.locator('.cs-card .cs-number').first().innerText()).trim()
+check(
+  'Номер карты не изменился после сброса и смены баланса',
+  cardNumberAfterReset === cardNumberFirst,
+  `${cardNumberFirst} → ${cardNumberAfterReset}`,
+)
+check(
+  'После сброса активен дизайн «Шёлк» (data-design=0)',
+  (await page.locator('.cs-card').getAttribute('data-design')) === '0' &&
+    (await page.locator('.design-swatch[aria-pressed="true"]').innerText()).trim() === 'Шёлк',
+)
 await page.locator('.phone-scroll').evaluate((el) => el.scrollTo(0, 0))
 await shot('f-33-profile-after-reset')
 

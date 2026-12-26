@@ -10,10 +10,12 @@ import { Avatar } from '@/components/Avatar'
 import { BalancePill } from '@/components/BalancePill'
 import { BrandLogo } from '@/components/BrandLogo'
 import { CoinIcon } from '@/components/CoinIcon'
+import { CasesCrest, KarmaSkullCrest } from '@/components/GameCrests'
+import { Segmented } from '@/components/ui/Segmented'
 
 interface HomeScreenProps {
   onNavigate: (tab: TabId) => void
-  onOpenLeaderboard: () => void
+  onOpenLeaderboard: (metric: LeaderMetric) => void
 }
 
 /**
@@ -23,7 +25,6 @@ interface HomeScreenProps {
 export function HomeScreen({ onNavigate, onOpenLeaderboard }: HomeScreenProps) {
   const { state, incomeRate, incomeCap, claimIncome, pushToast } = useGame()
   const [metric, setMetric] = useState<LeaderMetric>('coins')
-  const [claimFx, setClaimFx] = useState<{ id: number; amount: number } | null>(null)
 
   const me = { balance: state.balance, points: state.pointsEarned }
   const rows = rankPlayers(metric, me)
@@ -37,7 +38,6 @@ export function HomeScreen({ onNavigate, onOpenLeaderboard }: HomeScreenProps) {
     const amount = claimIncome()
     if (amount <= 0) return
     hapticNotify('success')
-    setClaimFx({ id: Date.now(), amount })
     pushToast(`Начислено ${fmt(amount)} монет на баланс`, 'success')
   }
 
@@ -62,21 +62,7 @@ export function HomeScreen({ onNavigate, onOpenLeaderboard }: HomeScreenProps) {
       </header>
 
       {/* Сбор награды коллекции за 24 часа */}
-      <section
-        className="home-reward"
-        aria-labelledby="home-reward-title"
-        data-claiming={claimFx ? 'true' : undefined}
-      >
-        {claimFx ? (
-          <span
-            key={claimFx.id}
-            className="home-reward__float t-num"
-            aria-hidden="true"
-            onAnimationEnd={() => setClaimFx(null)}
-          >
-            +{fmt(claimFx.amount)}
-          </span>
-        ) : null}
+      <section className="home-reward" aria-labelledby="home-reward-title">
         <div className="home-reward__body">
           <span className="t-label home-reward__eyebrow" id="home-reward-title">
             Сбор награды
@@ -101,7 +87,7 @@ export function HomeScreen({ onNavigate, onOpenLeaderboard }: HomeScreenProps) {
         </div>
         <ArtImage
           kind="props"
-          name="crown"
+          name="reward-portal"
           alt=""
           className="home-reward__art"
           eager
@@ -127,18 +113,12 @@ export function HomeScreen({ onNavigate, onOpenLeaderboard }: HomeScreenProps) {
             onNavigate('cases')
           }}
         >
-          <span className="home-tile__art">
-            <ArtImage
-              kind="cases"
-              name="legend"
-              alt=""
-              eager
-              fallback={<CoinIcon size={48} />}
-            />
+          <span className="home-tile__art home-tile__art--cases">
+            <CasesCrest className="home-crest" />
           </span>
           <span className="home-tile__body">
             <span className="home-tile__title">Кейсы</span>
-            <span className="home-tile__meta">4 кейса · крафт</span>
+            <span className="home-tile__meta">24 кейса · крафт</span>
           </span>
           <span className="home-tile__arrow" aria-hidden="true">
             <ChevronRight size={16} />
@@ -153,14 +133,8 @@ export function HomeScreen({ onNavigate, onOpenLeaderboard }: HomeScreenProps) {
             onNavigate('karma')
           }}
         >
-          <span className="home-tile__art">
-            <ArtImage
-              kind="props"
-              name="karma-tile"
-              alt=""
-              eager
-              fallback={<CoinIcon size={48} />}
-            />
+          <span className="home-tile__art home-tile__art--karma">
+            <KarmaSkullCrest className="home-crest" />
           </span>
           <span className="home-tile__body">
             <span className="home-tile__title">Dice of Karma</span>
@@ -177,30 +151,22 @@ export function HomeScreen({ onNavigate, onOpenLeaderboard }: HomeScreenProps) {
       {/* Топ клуба */}
       <div className="section-head">
         <h2 className="section-title">Топ клуба</h2>
-        <button type="button" className="section-link" onClick={onOpenLeaderboard}>
+        <button type="button" className="section-link" onClick={() => onOpenLeaderboard(metric)}>
           Весь топ <ChevronRight size={14} />
         </button>
       </div>
 
       <section className="card card--pad rank-card home-top">
-        <div className="seg seg--full seg--sm" role="group" aria-label="Метрика рейтинга">
-          <button
-            type="button"
-            className="seg-btn"
-            aria-pressed={metric === 'coins'}
-            onClick={() => setMetric('coins')}
-          >
-            <CoinIcon size={13} /> Монеты
-          </button>
-          <button
-            type="button"
-            className="seg-btn"
-            aria-pressed={metric === 'points'}
-            onClick={() => setMetric('points')}
-          >
-            <Star size={13} /> Очки
-          </button>
-        </div>
+        <Segmented<LeaderMetric>
+          size="sm"
+          ariaLabel="Метрика рейтинга"
+          value={metric}
+          onChange={setMetric}
+          options={[
+            { value: 'coins', label: 'Монеты', icon: <CoinIcon size={13} /> },
+            { value: 'points', label: 'Очки', icon: <Star size={13} /> },
+          ]}
+        />
 
         <div className="rank-list">
           {top.map((row, index) => (
@@ -234,6 +200,8 @@ export function HomeScreen({ onNavigate, onOpenLeaderboard }: HomeScreenProps) {
           </div>
         </div>
       </section>
+      {/* Скрытый заголовок в конце, чтобы не сдвигать каскад home-rise у первых пяти блоков. */}
+      <h1 className="sr-only">GIFT RUSH — главная</h1>
     </div>
   )
 }

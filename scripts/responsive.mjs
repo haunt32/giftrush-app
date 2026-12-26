@@ -82,7 +82,7 @@ async function open(viewport) {
   await page.screenshot({ path: path.join(OUT, 'r-360-home.png') })
   await overflow('home')
 
-  await page.locator('.nav-item', { hasText: 'Dice' }).click()
+  await page.locator('.lgd-link', { hasText: 'Dice' }).click()
   await page.waitForTimeout(500)
   await page.screenshot({ path: path.join(OUT, 'r-360-karma-guide-1.png') })
   await overflow('karma-guide-1')
@@ -105,7 +105,7 @@ async function open(viewport) {
   await page.screenshot({ path: path.join(OUT, 'r-360-karma-play.png') })
   await overflow('karma-play')
 
-  await page.locator('.nav-item', { hasText: 'Кейсы' }).click()
+  await page.locator('.lgd-link', { hasText: 'Кейсы' }).click()
   await page.waitForTimeout(500)
   await page.screenshot({ path: path.join(OUT, 'r-360-cases.png') })
   await overflow('cases')
@@ -120,7 +120,7 @@ async function open(viewport) {
   await page.screenshot({ path: path.join(OUT, 'r-360-case-detail.png') })
   await overflow('case-detail')
 
-  await page.locator('.nav-item', { hasText: 'Игры' }).click()
+  await page.locator('.lgd-link', { hasText: 'Игры' }).click()
   await page.waitForTimeout(500)
   await page.screenshot({ path: path.join(OUT, 'r-360-games.png') })
   await overflow('games')
@@ -135,9 +135,8 @@ async function open(viewport) {
   await page.screenshot({ path: path.join(OUT, 'r-360-mines.png') })
   await overflow('mines')
 
-  await page.locator('.nav-item', { hasText: 'Профиль' }).click()
-  await page.waitForSelector('.shader-card', { timeout: 30000 })
-  await page.waitForTimeout(1100)
+  await page.locator('.lgd-link', { hasText: 'Профиль' }).click()
+  await page.waitForTimeout(600)
   await page.screenshot({ path: path.join(OUT, 'r-360-profile.png') })
   await overflow('profile')
   await page.locator('.phone-scroll').evaluate((el) => el.scrollTo(0, 700))

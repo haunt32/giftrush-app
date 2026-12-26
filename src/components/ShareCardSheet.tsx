@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Download, Send, X } from 'lucide-react'
 import { accentById, backgroundById } from '@/data/profileThemes'
 import { CURRENT_USER, myRank } from '@/data/social'
@@ -15,6 +15,7 @@ interface ShareCardSheetProps {
 
 export function ShareCardSheet({ open, onOpenChange }: ShareCardSheetProps) {
   const { state, featuredStacks, incomeRate, totalGifts, collectionValue, pushToast } = useGame()
+  const titleId = useId()
   const [preview, setPreview] = useState<string | null>(null)
   const [blob, setBlob] = useState<Blob | null>(null)
   const [loading, setLoading] = useState(true)
@@ -46,6 +47,7 @@ export function ShareCardSheet({ open, onOpenChange }: ShareCardSheetProps) {
       })),
       background: backgroundById(state.profile.bgId),
       accent: accentById(state.profile.accentId),
+      designIndex: state.profile.designIndex,
     })
       .then((result) => {
         if (cancelled) return
@@ -107,10 +109,17 @@ export function ShareCardSheet({ open, onOpenChange }: ShareCardSheetProps) {
   }
 
   return (
-    <PhoneDialog open={open} onOpenChange={onOpenChange} className="max-h-[92%]">
+    <PhoneDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      className="max-h-[92%]"
+      labelledBy={titleId}
+    >
       <div className="sheet-head">
         <div>
-          <h2 className="sheet-title">Карточка профиля</h2>
+          <h2 className="sheet-title" id={titleId}>
+            Карточка профиля
+          </h2>
           <p className="sheet-subtitle">1080 × 1350 · готова для отправки в чат</p>
         </div>
         <button

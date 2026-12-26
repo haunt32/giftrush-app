@@ -30,7 +30,9 @@ export function Avatar({ name, variant = 0, size = 36, className, ring = false }
         height: size,
         fontSize: Math.max(11, Math.round(size * 0.42)),
         background: color,
-        boxShadow: ring ? '0 0 0 2px var(--bg), 0 0 0 3px var(--muted)' : undefined,
+        boxShadow: ring
+          ? '0 0 0 2px var(--bg), 0 0 0 3px var(--avatar-ring, var(--muted))'
+          : undefined,
       }}
       aria-hidden="true"
     >

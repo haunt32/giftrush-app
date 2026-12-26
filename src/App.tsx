@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { BottomNav } from '@/components/BottomNav'
 import { LeaderboardSheet } from '@/components/LeaderboardSheet'
 import { ToastLayer } from '@/components/ToastLayer'
+import type { LeaderMetric } from '@/data/social'
 import { initTelegram } from '@/lib/telegram'
 import { CasesScreen } from '@/screens/CasesScreen'
 import { DiceOfKarmaScreen } from '@/screens/DiceOfKarmaScreen'
@@ -19,10 +20,20 @@ export default function App() {
   )
 }
 
+const TAB_TITLES: Record<TabId, string> = {
+  lobby: 'GIFT RUSH — Dice of Karma',
+  cases: 'Кейсы — GIFT RUSH',
+  karma: 'Dice of Karma — GIFT RUSH',
+  games: 'Игры — GIFT RUSH',
+  profile: 'Профиль — GIFT RUSH',
+}
+
 function AppShell() {
   const { setPortalEl } = useGame()
   const [tab, setTab] = useState<TabId>('lobby')
+  const [immersive, setImmersive] = useState(false)
   const [leaderboardOpen, setLeaderboardOpen] = useState(false)
+  const [leaderboardMetric, setLeaderboardMetric] = useState<LeaderMetric>('coins')
   const scrollRef = useRef<HTMLDivElement>(null)
   const portalRef = useRef<HTMLDivElement | null>(null)
 
@@ -40,30 +51,51 @@ function AppShell() {
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 })
+    document.title = TAB_TITLES[tab]
   }, [tab])
 
   const navigate = useCallback((next: TabId) => {
+    setImmersive(false)
     setTab(next)
+  }, [])
+
+  const handleImmersiveChange = useCallback((next: boolean) => {
+    setImmersive(next)
   }, [])
 
   return (
     <div className="app-stage">
-      <div className="phone">
+      <div className={immersive ? 'phone phone--immersive' : 'phone'}>
+        <div className="app-ambient" aria-hidden="true">
+          <span className="app-ambient__aurora" />
+          <span className="app-ambient__stars" />
+          <span className="app-ambient__horizon" />
+        </div>
         <div ref={attachPortal} className="phone-layer" />
 
-        <div ref={scrollRef} className="phone-scroll">
+        <main ref={scrollRef} className="phone-scroll">
           {tab === 'lobby' ? (
-            <HomeScreen onNavigate={navigate} onOpenLeaderboard={() => setLeaderboardOpen(true)} />
+            <HomeScreen
+              onNavigate={navigate}
+              onOpenLeaderboard={(metric) => {
+                setLeaderboardMetric(metric)
+                setLeaderboardOpen(true)
+              }}
+            />
           ) : null}
           {tab === 'cases' ? <CasesScreen /> : null}
           {tab === 'karma' ? <DiceOfKarmaScreen /> : null}
-          {tab === 'games' ? <GamesScreen /> : null}
-          {tab === 'profile' ? <ProfileScreen /> : null}
-        </div>
+          {tab === 'games' ? <GamesScreen onImmersiveChange={handleImmersiveChange} /> : null}
+          {tab === 'profile' ? <ProfileScreen onNavigate={navigate} /> : null}
+        </main>
 
-        <BottomNav active={tab} onChange={navigate} />
+        {immersive ? null : <BottomNav active={tab} onChange={navigate} />}
         <ToastLayer />
-        <LeaderboardSheet open={leaderboardOpen} onOpenChange={setLeaderboardOpen} />
+        <LeaderboardSheet
+          open={leaderboardOpen}
+          onOpenChange={setLeaderboardOpen}
+          initialMetric={leaderboardMetric}
+        />
       </div>
     </div>
   )

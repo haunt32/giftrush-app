@@ -1,6 +1,7 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   Bomb,
+  Check,
   ChevronRight,
   Coins,
   Dices,
@@ -14,20 +15,29 @@ import {
   Target,
   Trophy,
 } from 'lucide-react'
-import { getGift, RARITY_LABEL, type Gift } from '@/data/catalog'
-import { CARD_DESIGNS } from '@/data/cardDesigns'
-import { cardDesignPreview } from '@/data/cardDesigns'
+import type { TabId } from '@/types'
+import {
+  GIFT_FINISH_LABEL,
+  getGift,
+  RARITY_LABEL,
+  type Gift,
+  type GiftFinish,
+} from '@/data/catalog'
 import { GIFT_INCOME_STEP } from '@/data/economy'
 import {
   MAX_FEATURED_GIFTS,
   PROFILE_ACCENTS,
+  PROFILE_BACKGROUNDS,
   accentById,
   backgroundById,
+  backgroundUnlockHint,
+  isBackgroundUnlocked,
 } from '@/data/profileThemes'
 import { CURRENT_USER, myRank, rankPlayers, type LeaderMetric } from '@/data/social'
-import { fmt } from '@/lib/format'
+import { cardLast4, fmt } from '@/lib/format'
 import { haptic, hapticNotify } from '@/lib/telegram'
 import { useGame, type OwnedGift } from '@/state/GameContext'
+import { SHADER_LABELS } from '@/components/ui/cards-shader-effect-utils/shaders-map'
 import { Avatar } from '@/components/Avatar'
 import { BalancePill } from '@/components/BalancePill'
 import { CoinIcon } from '@/components/CoinIcon'
@@ -36,18 +46,28 @@ import { LeaderboardSheet } from '@/components/LeaderboardSheet'
 import { RarityBadge } from '@/components/RarityBadge'
 import { ShareCardSheet } from '@/components/ShareCardSheet'
 import { Button } from '@/components/ui/Button'
+import { Segmented } from '@/components/ui/Segmented'
+import CardsShader from '@/components/ui/cards-shader-effect'
 
 type CssVars = CSSProperties & Record<`--${string}`, string | number>
 
-// 3D-карта и движок шейдеров (`shaders`) весят больше всего — грузим их только при открытии профиля.
-const ProfileShaderCard = lazy(() =>
-  import('@/components/ProfileShaderCard').then((module) => ({ default: module.ProfileShaderCard })),
-)
+/** Подарки-образцы для мини-превью фонов, которые открываются отделками. */
+const FINISH_SAMPLE_GIFT: Record<GiftFinish, string> = {
+  neon: 'light_sword',
+  gilded: 'heart_locket',
+  onyx: 'scared_cat',
+  royal: 'jester_hat',
+}
 
-export function ProfileScreen() {
+interface ProfileScreenProps {
+  onNavigate?: (tab: TabId) => void
+}
+
+export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
   const {
     state,
     ownedGifts,
+    featuredStacks,
     upgradeLevels,
     incomeRate,
     totalGifts,
@@ -62,7 +82,6 @@ export function ProfileScreen() {
   const [metric, setMetric] = useState<LeaderMetric>('coins')
   const [resetArmed, setResetArmed] = useState(false)
   const resetTimer = useRef<number | null>(null)
-  const studioRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     return () => {
@@ -73,6 +92,7 @@ export function ProfileScreen() {
   const bg = backgroundById(state.profile.bgId)
   const accent = accentById(state.profile.accentId)
   const pfStyle = {
+    '--avatar-ring': accent.color,
     '--pf-from': bg.from,
     '--pf-to': bg.to,
     '--pf-bg': bg.bg,
@@ -111,6 +131,9 @@ export function ProfileScreen() {
   }, [ownedGifts])
 
   const featured = state.profile.featured
+  // Номер карты стабилен и зависит только от @handle, а не от текущего баланса.
+  const cardNumber = cardLast4(CURRENT_USER.handle)
+  const designIndex = state.profile.designIndex
 
   const toggleFeatured = (gift: Gift) => {
     const selected = featured.includes(gift.id)
@@ -190,14 +213,26 @@ export function ProfileScreen() {
             <Star size={15} />
             <span className="t-num">{fmt(state.points)}</span>
           </b>
-          <span>очки клуба</span>
+          <span>очки</span>
         </div>
       </section>
 
-      {/* 3D-карта профиля: шейдерные лица, наклон за курсором, разворот при наведении */}
-      <Suspense fallback={<div className="pf-shader pf-shader--loading" aria-hidden="true" />}>
-        <ProfileShaderCard />
-      </Suspense>
+      {/* 3D-карта с WebGL-шейдером: баланс, стикеры и очки клуба */}
+      <CardsShader
+        balance={state.balance}
+        incomeRate={incomeRate}
+        points={state.points}
+        backgroundName={bg.name}
+        designIndex={designIndex}
+        palette={{ from: bg.from, to: bg.to, accent: accent.color, ink: bg.ink }}
+        featured={featuredStacks}
+        holderName={CURRENT_USER.name}
+        holderHandle={CURRENT_USER.handle}
+        cardNumber={cardNumber}
+        rankCoins={coinRank}
+        rankPoints={pointRank}
+        totalGifts={totalGifts}
+      />
 
       <div className="pf-share">
         <Button
@@ -215,41 +250,75 @@ export function ProfileScreen() {
       </div>
 
       {/* Оформление карты */}
-      <div className="studio" ref={studioRef}>
+      <div className="studio">
         <div className="studio__head">
           <h2 className="studio__title">Оформление карты</h2>
           <span className="section-meta">{upgradeLevels} ур. прокачки</span>
         </div>
 
-        <p className="studio-subhead">Стиль карты</p>
-        <div className="theme-grid" role="group" aria-label="Стиль 3D-карты профиля">
-          {CARD_DESIGNS.map((design) => {
-            const unlocked = design.unlockAt <= upgradeLevels
-            const active = design.id === state.profile.cardDesign
+        <p className="studio-subhead">
+          Фон карты
+          <span className="studio-subhead__count">
+            {PROFILE_BACKGROUNDS.filter((theme) =>
+              isBackgroundUnlocked(theme, upgradeLevels, state.profile.unlockedFinishes),
+            ).length}{' '}
+            из {PROFILE_BACKGROUNDS.length}
+          </span>
+        </p>
+        <div className="theme-grid" role="group" aria-label="Фон карты профиля">
+          {PROFILE_BACKGROUNDS.map((theme) => {
+            const unlocked = isBackgroundUnlocked(
+              theme,
+              upgradeLevels,
+              state.profile.unlockedFinishes,
+            )
+            const active = theme.id === state.profile.bgId
             return (
               <button
-                key={design.id}
+                key={theme.id}
                 type="button"
-                className="theme-swatch style-swatch"
+                className="theme-swatch"
+                data-finish={theme.finish}
                 aria-pressed={active}
                 disabled={!unlocked}
                 title={
                   unlocked
-                    ? `Стиль «${design.name}»`
-                    : `Откроется после ${design.unlockAt} улучшений подарков`
+                    ? `Фон «${theme.name}»`
+                    : theme.finish
+                      ? `Откроется, когда вы получите подарок с отделкой ${GIFT_FINISH_LABEL[theme.finish]}`
+                      : `Откроется после ${theme.unlockAt} улучшений подарков`
                 }
                 onClick={() => {
+                  if (active) return
                   haptic('light')
-                  updateProfile({ cardDesign: design.id })
+                  updateProfile({ bgId: theme.id })
                 }}
               >
                 <span
                   className="theme-swatch__preview"
-                  style={{ backgroundImage: cardDesignPreview(design) }}
+                  aria-hidden="true"
+                  style={
+                    {
+                      '--pf-from': theme.from,
+                      '--pf-to': theme.to,
+                      '--pf-accent': accent.color,
+                    } as CssVars
+                  }
                 >
-                  <span className="theme-swatch__bar" style={{ background: accent.color }} />
+                  <span className="theme-swatch__chip" />
+                  <span className="theme-swatch__sticker" />
+                  <span className="theme-swatch__bar" />
+                  {theme.finish ? (
+                    <span className="theme-swatch__gift" aria-hidden="true">
+                      <GiftArt
+                        id={`${FINISH_SAMPLE_GIFT[theme.finish]}__${theme.finish}`}
+                        alt=""
+                        className="theme-swatch__gift-art"
+                      />
+                    </span>
+                  ) : null}
                 </span>
-                <span className="theme-swatch__name">{design.name}</span>
+                <span className="theme-swatch__name">{theme.name}</span>
                 <span className="theme-swatch__status">
                   {unlocked ? (
                     active ? (
@@ -259,10 +328,38 @@ export function ProfileScreen() {
                     )
                   ) : (
                     <>
-                      <Lock size={11} /> Нужно {design.unlockAt} ур.
+                      <Lock size={11} /> {backgroundUnlockHint(theme)}
                     </>
                   )}
                 </span>
+              </button>
+            )
+          })}
+        </div>
+
+        <p className="studio-subhead">Дизайн карты</p>
+        <div className="design-grid" role="group" aria-label="Дизайн 3D-карты">
+          {SHADER_LABELS.map((label, index) => {
+            const active = designIndex === index
+            return (
+              <button
+                key={label}
+                type="button"
+                className="design-swatch"
+                data-design={index}
+                aria-pressed={active}
+                aria-label={`Дизайн «${label}»`}
+                onClick={() => {
+                  if (active) return
+                  haptic('light')
+                  updateProfile({ designIndex: index })
+                }}
+              >
+                <span className="design-swatch__art" aria-hidden="true" />
+                <span className="design-swatch__name">{label}</span>
+                {active ? (
+                  <Check size={11} strokeWidth={3} className="design-swatch__check" aria-hidden="true" />
+                ) : null}
               </button>
             )
           })}
@@ -278,6 +375,7 @@ export function ProfileScreen() {
                 type="button"
                 className="accent-swatch"
                 aria-pressed={active}
+                style={{ '--swatch-color': item.color } as CssVars}
                 onClick={() => {
                   haptic('light')
                   updateProfile({ accentId: item.id })
@@ -285,6 +383,9 @@ export function ProfileScreen() {
               >
                 <span className="accent-swatch__dot" style={{ background: item.color }} />
                 {item.name}
+                {active ? (
+                  <Check size={12} strokeWidth={3} className="accent-swatch__check" aria-hidden="true" />
+                ) : null}
               </button>
             )
           })}
@@ -344,12 +445,16 @@ export function ProfileScreen() {
           <span className="points-bar__label">Свободные очки</span>
           <span className="points-bar__value">
             <Star size={19} />
-            <span className="t-num">{fmt(state.points)}</span>
+            <span className="t-num num-pop" key={state.points}>
+              {fmt(state.points)}
+            </span>
           </span>
         </div>
         <div className="points-bar__right">
           Всего заработано
-          <b>{fmt(state.pointsEarned)}</b>
+          <b className="num-pop" key={state.pointsEarned}>
+            {fmt(state.pointsEarned)}
+          </b>
         </div>
       </div>
 
@@ -382,7 +487,8 @@ export function ProfileScreen() {
                   {stack.nextLevelCost !== null ? (
                     <button
                       type="button"
-                      className="btn btn-secondary"
+                      className="btn btn-secondary stack-row__upgrade"
+                      data-affordable={affordable ? 'true' : undefined}
                       style={affordable ? undefined : { opacity: 0.55 }}
                       aria-label={`Улучшить ${stack.gift.name} до уровня ${stack.level + 1} за ${stack.nextLevelCost} очков`}
                       onClick={() => handleUpgrade(stack)}
@@ -412,24 +518,16 @@ export function ProfileScreen() {
       </div>
 
       <section className="card card--pad">
-        <div className="seg seg--full seg--sm" role="group" aria-label="Метрика рейтинга">
-          <button
-            type="button"
-            className="seg-btn"
-            aria-pressed={metric === 'coins'}
-            onClick={() => setMetric('coins')}
-          >
-            <CoinIcon size={13} /> Монеты
-          </button>
-          <button
-            type="button"
-            className="seg-btn"
-            aria-pressed={metric === 'points'}
-            onClick={() => setMetric('points')}
-          >
-            <Star size={13} /> Очки
-          </button>
-        </div>
+        <Segmented<LeaderMetric>
+          size="sm"
+          ariaLabel="Метрика рейтинга"
+          value={metric}
+          onChange={setMetric}
+          options={[
+            { value: 'coins', label: 'Монеты', icon: <CoinIcon size={13} /> },
+            { value: 'points', label: 'Очки', icon: <Star size={13} /> },
+          ]}
+        />
 
         <div className="rank-list" style={{ marginTop: 8 }}>
           {topRows.map((row, index) => (
@@ -493,8 +591,13 @@ export function ProfileScreen() {
           </div>
         </div>
       ) : (
-        <div className="picker-empty">
-          Лучший дроп появится после первого кейса, крафта или победы в дуэли.
+        <div className="picker-empty picker-empty--action">
+          <span>Лучший дроп появится после первого кейса, крафта или победы в дуэли.</span>
+          {onNavigate ? (
+            <button type="button" className="section-link" onClick={() => onNavigate('cases')}>
+              Открыть кейсы <ChevronRight size={14} />
+            </button>
+          ) : null}
         </div>
       )}
 
@@ -506,59 +609,65 @@ export function ProfileScreen() {
       <div className="stats-grid">
         <div className="stat-card">
           <span className="stat-card__label">
-            <Package size={13} /> Кейсов открыто
+            <Package size={13} /> Кейсы
           </span>
           <span className="stat-card__value">{stats.casesOpened}</span>
+          <span className="stat-card__hint">открыто</span>
         </div>
         <div className="stat-card">
           <span className="stat-card__label">
-            <Target size={13} /> Апгрейды · победы / провалы
+            <Target size={13} /> Апгрейды
           </span>
           <span className="stat-card__value">
             {stats.upgradesWon} <small>/ {stats.upgradesLost}</small>
           </span>
+          <span className="stat-card__hint">победы / провалы</span>
         </div>
         <div className="stat-card">
           <span className="stat-card__label">
-            <Swords size={13} /> Дуэли · победы / поражения
+            <Swords size={13} /> Дуэли
           </span>
           <span className="stat-card__value">
             {stats.duelsWon} <small>/ {stats.duelsLost}</small>
           </span>
+          <span className="stat-card__hint">победы / поражения</span>
         </div>
         <div className="stat-card">
           <span className="stat-card__label">
-            <Dices size={13} /> Dice of Karma · победы / поражения
+            <Dices size={13} /> Dice of Karma
           </span>
           <span className="stat-card__value">
             {stats.karmaWins} <small>/ {stats.karmaLosses}</small>
           </span>
+          <span className="stat-card__hint">победы / поражения</span>
         </div>
         <div className="stat-card">
           <span className="stat-card__label">
-            <Bomb size={13} /> Минные раунды · победы
+            <Bomb size={13} /> Мины
           </span>
           <span className="stat-card__value">{stats.minesWon}</span>
+          <span className="stat-card__hint">победных раундов</span>
         </div>
         <div className="stat-card">
           <span className="stat-card__label">
-            <Flame size={13} /> Мифических крафтов
+            <Flame size={13} /> Крафт
           </span>
           <span className="stat-card__value">{stats.craftsDone}</span>
+          <span className="stat-card__hint">мифических подарков</span>
         </div>
         <div className="stat-card">
           <span className="stat-card__label">
-            <Star size={13} /> Подарков улучшено
+            <Star size={13} /> Улучшено
           </span>
           <span className="stat-card__value">{stats.giftsUpgraded}</span>
+          <span className="stat-card__hint">подарков</span>
         </div>
-        <div className="stat-card">
+        <div className="stat-card stat-card--gold">
           <span className="stat-card__label">
-            <Coins size={13} /> Доход в час
+            <Coins size={13} /> Доход
           </span>
-          <span className="stat-card__value">
-            +{fmt(incomeRate)} <small>/ ч</small>
-          </span>
+          <span className="stat-card__value">+{fmt(incomeRate)}</span>
+          <span className="stat-card__hint">монет в час</span>
         </div>
       </div>
 

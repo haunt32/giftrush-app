@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { X } from 'lucide-react'
 import type { Gift } from '@/data/catalog'
 import { fmt } from '@/lib/format'
@@ -36,11 +37,19 @@ export function GiftPickerSheet({
   selectedId,
   onSelect,
 }: GiftPickerSheetProps) {
+  const titleId = useId()
   return (
-    <PhoneDialog open={open} onOpenChange={onOpenChange} className="max-h-[82%]">
+    <PhoneDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      className="max-h-[82%]"
+      labelledBy={titleId}
+    >
       <div className="sheet-head">
         <div>
-          <h2 className="sheet-title">{title}</h2>
+          <h2 className="sheet-title" id={titleId}>
+            {title}
+          </h2>
           {subtitle ? <p className="sheet-subtitle">{subtitle}</p> : null}
         </div>
         <button

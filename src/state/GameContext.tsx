@@ -8,8 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { DEFAULT_CARD_DESIGN, cardDesignById } from '@/data/cardDesigns'
-import { GIFT_MAP, type Gift } from '@/data/catalog'
+import { GIFT_MAP, type Gift, type GiftFinish } from '@/data/catalog'
 import {
   DEMO_TIME_SCALE,
   GIFT_MAX_LEVEL,
@@ -21,10 +20,13 @@ import {
 import {
   DEFAULT_PROFILE_ACCENT,
   DEFAULT_PROFILE_BG,
+  GIFT_FINISHES,
   MAX_FEATURED_GIFTS,
   PROFILE_ACCENTS,
   PROFILE_BACKGROUNDS,
   backgroundById,
+  designIndexOrNull,
+  isBackgroundUnlocked,
 } from '@/data/profileThemes'
 import { fmt } from '@/lib/format'
 import {
@@ -72,6 +74,8 @@ export interface GameStats {
   minesWon: number
   craftsDone: number
   giftsUpgraded: number
+  jumpsWon: number
+  jumpsLost: number
   bestDropId: string | null
 }
 
@@ -80,8 +84,10 @@ export interface ProfileConfig {
   featured: string[]
   bgId: string
   accentId: string
-  /** Стиль 3D-карты профиля (id из CARD_DESIGNS) */
-  cardDesign: string
+  /** Дизайн 3D-карты (0..8): WebGL-шейдер, который выбрал игрок. */
+  designIndex: number
+  /** Отделки подарков, которые игрок когда-либо получал: открывают фоны-подарки. */
+  unlockedFinishes: GiftFinish[]
 }
 
 /** Метод-прогресс Dice of Karma: открытые черепа и рекорд. */
@@ -156,6 +162,8 @@ function initialStats(): GameStats {
     minesWon: 0,
     craftsDone: 0,
     giftsUpgraded: 0,
+    jumpsWon: 0,
+    jumpsLost: 0,
     bestDropId: null,
   }
 }
@@ -172,7 +180,8 @@ export function createInitialState(): GameState {
       featured: ['heart_locket', 'scared_cat', 'loot_bag'],
       bgId: DEFAULT_PROFILE_BG,
       accentId: DEFAULT_PROFILE_ACCENT,
-      cardDesign: DEFAULT_CARD_DESIGN,
+      designIndex: backgroundById(DEFAULT_PROFILE_BG).shader,
+      unlockedFinishes: [],
     },
     karma: {
       unlocked: [...STARTER_SKULLS],
@@ -243,24 +252,36 @@ function loadState(): GameState {
     } else {
       featured = [...base.profile.featured]
     }
+    // Отделки копятся навсегда: даже если подарок-вариант потрачен в крафте,
+    // открытый им фон карты остаётся в коллекции.
+    const unlockedSet = new Set<GiftFinish>()
+    for (const key of Object.keys(inventory)) {
+      const gift = GIFT_MAP[parseStackKey(key).id]
+      if (gift?.finish) unlockedSet.add(gift.finish)
+    }
+    if (Array.isArray(rawProfile.unlockedFinishes)) {
+      for (const item of rawProfile.unlockedFinishes) {
+        if (typeof item === 'string' && GIFT_FINISHES.includes(item as GiftFinish)) {
+          unlockedSet.add(item as GiftFinish)
+        }
+      }
+    }
+    const unlockedFinishes = GIFT_FINISHES.filter((finish) => unlockedSet.has(finish))
     let bgId =
       typeof rawProfile.bgId === 'string' &&
       PROFILE_BACKGROUNDS.some((item) => item.id === rawProfile.bgId)
         ? rawProfile.bgId
         : DEFAULT_PROFILE_BG
-    if (backgroundById(bgId).unlockAt > levels) bgId = DEFAULT_PROFILE_BG
+    if (!isBackgroundUnlocked(backgroundById(bgId), levels, unlockedFinishes)) {
+      bgId = DEFAULT_PROFILE_BG
+    }
     const accentId =
       typeof rawProfile.accentId === 'string' &&
       PROFILE_ACCENTS.some((item) => item.id === rawProfile.accentId)
         ? rawProfile.accentId
         : DEFAULT_PROFILE_ACCENT
-    let cardDesign = DEFAULT_CARD_DESIGN
-    if (typeof rawProfile.cardDesign === 'string') {
-      const candidate = cardDesignById(rawProfile.cardDesign)
-      if (candidate.id === rawProfile.cardDesign && candidate.unlockAt <= levels) {
-        cardDesign = candidate.id
-      }
-    }
+    // Старые сохранения без designIndex получают дизайн, привязанный к выбранному фону.
+    const designIndex = designIndexOrNull(rawProfile.designIndex) ?? backgroundById(bgId).shader
 
     const rawKarma = (parsed.karma ?? {}) as Partial<KarmaState>
     const karmaUnlocked = ensureUnlocked(rawKarma.unlocked)
@@ -296,7 +317,7 @@ function loadState(): GameState {
           ? Math.max(0, parsed.bankedIncome)
           : base.bankedIncome,
       stats: { ...initialStats(), ...(parsed.stats ?? {}) },
-      profile: { featured, bgId, accentId, cardDesign },
+      profile: { featured, bgId, accentId, designIndex, unlockedFinishes },
       karma: {
         unlocked: karmaUnlocked,
         bestStage: karmaBestStage,
@@ -383,6 +404,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([])
   const [portalEl, setPortalEl] = useState<HTMLElement | null>(null)
   const toastId = useRef(0)
+  /** Зеркало открытых отделок для синхронной проверки в батчевых addGift. */
+  const unlockedFinishesRef = useRef<GiftFinish[]>(state.profile.unlockedFinishes)
+
+  useEffect(() => {
+    unlockedFinishesRef.current = state.profile.unlockedFinishes
+  }, [state.profile.unlockedFinishes])
 
   useEffect(() => {
     try {
@@ -466,6 +493,24 @@ export function GameProvider({ children }: { children: ReactNode }) {
     [state.inventory],
   )
 
+  const pushToast = useCallback(
+    (text: string, tone: ToastTone = 'default') => {
+      const id = ++toastId.current
+      // Ошибки остаются на экране дольше, чтобы их успели прочитать.
+      const lifetime = tone === 'error' ? 4200 : 2400
+      setToasts((prev) => [...prev.slice(-2), { id, text, tone }])
+      window.setTimeout(() => {
+        setToasts((prev) =>
+          prev.map((toast) => (toast.id === id ? { ...toast, leaving: true } : toast)),
+        )
+      }, lifetime)
+      window.setTimeout(() => {
+        setToasts((prev) => prev.filter((toast) => toast.id !== id))
+      }, lifetime + 320)
+    },
+    [],
+  )
+
   const addCoins = useCallback((delta: number) => {
     setState((prev) => ({ ...prev, balance: Math.max(0, prev.balance + delta) }))
   }, [])
@@ -484,14 +529,45 @@ export function GameProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
-  const addGift = useCallback((id: string, count = 1, level = 1) => {
-    if (!GIFT_MAP[id] || count <= 0) return
-    const key = stackKey(id, level)
-    setState((prev) => ({
-      ...prev,
-      inventory: { ...prev.inventory, [key]: (prev.inventory[key] ?? 0) + count },
-    }))
-  }, [])
+  const addGift = useCallback(
+    (id: string, count = 1, level = 1) => {
+      const gift = GIFT_MAP[id]
+      if (!gift || count <= 0) return
+      const key = stackKey(id, level)
+      const finish = gift.finish
+
+      // Подарок с фоном (Neon / Gilded / Onyx / Royal) навсегда открывает свой фон карты.
+      let newlyUnlocked = false
+      if (finish && !unlockedFinishesRef.current.includes(finish)) {
+        unlockedFinishesRef.current = [...unlockedFinishesRef.current, finish]
+        newlyUnlocked = true
+      }
+
+      setState((prev) => {
+        const hasFinish =
+          finish !== undefined && !prev.profile.unlockedFinishes.includes(finish)
+        return {
+          ...prev,
+          inventory: { ...prev.inventory, [key]: (prev.inventory[key] ?? 0) + count },
+          profile:
+            hasFinish && finish
+              ? {
+                  ...prev.profile,
+                  unlockedFinishes: [...prev.profile.unlockedFinishes, finish],
+                }
+              : prev.profile,
+        }
+      })
+
+      if (newlyUnlocked && finish) {
+        pushToast(
+          `Новый фон карты «${backgroundById(finish).name}» — доступен в оформлении профиля`,
+          'success',
+        )
+      }
+    },
+    [pushToast],
+  )
 
   const removeGift = useCallback((id: string, count = 1, level = 1) => {
     const key = stackKey(id, level)
@@ -579,19 +655,26 @@ export function GameProvider({ children }: { children: ReactNode }) {
         }
         next.featured = clean.slice(0, MAX_FEATURED_GIFTS)
       }
-      if (patch.bgId && PROFILE_BACKGROUNDS.some((item) => item.id === patch.bgId)) {
-        next.bgId = patch.bgId
+      const candidateBg = patch.bgId
+        ? PROFILE_BACKGROUNDS.find((item) => item.id === patch.bgId)
+        : undefined
+      if (candidateBg) {
+        const levels = upgradeLevelsFor(prev.inventory)
+        const allowed = isBackgroundUnlocked(candidateBg, levels, next.unlockedFinishes)
+        if (allowed) {
+          next.bgId = candidateBg.id
+          // Новый фон — новый характер карты: показываем шейдер, закреплённый за фоном.
+          if (patch.designIndex === undefined) next.designIndex = candidateBg.shader
+        } else if (prev.profile.bgId === candidateBg.id) {
+          // Текущий фон мог остаться выбранным только до сброса — не даём выбрать закрытый.
+          next.bgId = DEFAULT_PROFILE_BG
+        }
       }
       if (patch.accentId && PROFILE_ACCENTS.some((item) => item.id === patch.accentId)) {
         next.accentId = patch.accentId
       }
-      if (patch.cardDesign) {
-        const candidate = cardDesignById(patch.cardDesign)
-        const levels = upgradeLevelsFor(prev.inventory)
-        if (candidate.id === patch.cardDesign && candidate.unlockAt <= levels) {
-          next.cardDesign = candidate.id
-        }
-      }
+      const designIndex = designIndexOrNull(patch.designIndex)
+      if (designIndex !== null) next.designIndex = designIndex
       return { ...prev, profile: next }
     })
   }, [])
@@ -650,28 +733,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
     } catch {
       /* noop */
     }
+    unlockedFinishesRef.current = []
     setState(createInitialState())
   }, [])
 
   const dismissToast = useCallback((id: number) => {
     setToasts((prev) => prev.filter((toast) => toast.id !== id))
   }, [])
-
-  const pushToast = useCallback(
-    (text: string, tone: ToastTone = 'default') => {
-      const id = ++toastId.current
-      setToasts((prev) => [...prev.slice(-2), { id, text, tone }])
-      window.setTimeout(() => {
-        setToasts((prev) =>
-          prev.map((toast) => (toast.id === id ? { ...toast, leaving: true } : toast)),
-        )
-      }, 2400)
-      window.setTimeout(() => {
-        setToasts((prev) => prev.filter((toast) => toast.id !== id))
-      }, 2720)
-    },
-    [],
-  )
 
   const karmaScoreHand = useCallback(() => {
     const currentKarma = state.karma

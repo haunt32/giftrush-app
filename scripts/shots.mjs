@@ -32,7 +32,7 @@ async function shot(name) {
 }
 
 async function clickNav(label) {
-  await page.locator('.nav-item', { hasText: label }).click()
+  await page.locator('.lgd-link', { hasText: label }).click()
   await page.waitForTimeout(600)
 }
 
@@ -185,17 +185,8 @@ if (scenario === 'all' || scenario === 'upgrade') {
 
 if (scenario === 'all' || scenario === 'profile') {
   await clickNav('Профиль')
-  await page.waitForSelector('.shader-card', { timeout: 30000 })
-  await page.waitForTimeout(1400)
+  await page.waitForTimeout(400)
   await shot('13-profile')
-  const cardBox = await page.locator('.shader-card').boundingBox()
-  if (cardBox) {
-    await page.mouse.move(cardBox.x + cardBox.width / 2, cardBox.y + cardBox.height / 2)
-    await page.waitForTimeout(1300)
-    await shot('13a-profile-back')
-    await page.mouse.move(8, 8)
-    await page.waitForTimeout(1100)
-  }
   await page.locator('.phone-scroll').evaluate((el) => el.scrollTo(0, 520))
   await shot('13b-profile-studio')
   await page.locator('.phone-scroll').evaluate((el) => el.scrollTo(0, 1260))
